@@ -9,7 +9,7 @@ An offline-first native Android simulator for learning the layout and operation 
 - Regular percentage behaviour for addition, subtraction, multiplication and division, based on the MJ-12D guide examples.
 - Square root and mark-up (MU) workflow.
 - C and AC handling, sign change, double-zero and shift/backspace key.
-- Independent memory keys MRC, M− and M+; MRC recall/clear toggle is provisional pending physical verification.
+- Independent memory keys MRC, M− and M+. M+ / M− add or subtract the displayed operand without evaluating or clearing the pending arithmetic expression. AC preserves independent memory. MRC recall and the common second-press clear gesture are implemented; the accessible MJ-12D guide documents the rear Memory Clear reset but does not explicitly describe the front-key double-press sequence.
 - GT accumulation and the documented consecutive-equals GT reset.
 - Up to 150 stored calculation steps, review navigation, timed Auto Review and numeric/operator correction with dependent result recalculation.
 - Local offline persistence of memory, GT, step history and in-progress arithmetic state.
