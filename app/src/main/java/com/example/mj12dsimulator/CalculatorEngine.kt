@@ -38,16 +38,16 @@ class CalculatorEngine {
  private fun value() = try { BigDecimal(display) } catch (_: Exception) { BigDecimal.ZERO }
 
  fun digit(d: String) {
-  justFinalized=false
+  justFinalized=false; mrcArmed=false
   if (error) clearAll()
   if (!d.all { it.isDigit() } || d.length !in 1..2) return
-  if (correcting) { if (editField==0) { if (!editStarted) display="0"; display=(display+d).take(12); editStarted=true; entering=true }; return }
+  if (correcting) { if (editField==0) { display=if (!editStarted) d else (display+d).take(12); editStarted=true; entering=true }; return }
   if (!entering || display == "0") { display = d.trimStart('0').ifEmpty { "0" }; entering = true }
   else if (display.filter { it.isDigit() }.length < 12) display += d
  }
- fun decimal() { justFinalized=false; if (error) clearAll(); if (correcting && editField==0 && !editStarted) { display="0."; editStarted=true; entering=true } else if (!entering) { display="0."; entering=true } else if (!display.contains('.')) display+="." }
- fun backspace() { if (error) { clearEntry(); return }; if (entering) { display=display.dropLast(1).ifEmpty { "0" }; if (display=="-") display="0"; if (correcting) editStarted=true } }
- fun sign() { justFinalized=false; if (!error && value().compareTo(BigDecimal.ZERO)!=0) display=shown(value().negate()) }
+ fun decimal() { justFinalized=false; mrcArmed=false; if (error) clearAll(); if (correcting && editField==0 && !editStarted) { display="0."; editStarted=true; entering=true } else if (!entering) { display="0."; entering=true } else if (!display.contains('.')) display+="." }
+ fun backspace() { mrcArmed=false; if (error) { clearEntry(); return }; if (entering) { display=display.dropLast(1).ifEmpty { "0" }; if (display=="-") display="0"; if (correcting) editStarted=true } }
+ fun sign() { justFinalized=false; mrcArmed=false; if (!error && value().compareTo(BigDecimal.ZERO)!=0) display=shown(value().negate()) }
  fun clearEntry() { display="0"; entering=false; error=false; pending=null; accumulator=BigDecimal.ZERO; lastOperand=null; lastOperator=null; markupBase=null; markupProfit=null; justFinalized=false; if (correcting) { correcting=false; editStarted=false; editField=0 } }
  fun clearAll() { display="0"; error=false; pending=null; accumulator=BigDecimal.ZERO; entering=false; lastOperand=null; lastOperator=null; markupBase=null; markupProfit=null; expression.clear(); reviewIndex=-1; correcting=false; editStarted=false; editField=0; justFinalized=false; mrcArmed=false }
  fun operator(op: Op) {
@@ -82,7 +82,7 @@ class CalculatorEngine {
   val result=if (markupBase!=null) {
    val rate=x.divide(BigDecimal(100),mc)
    val denominator=BigDecimal.ONE.subtract(rate,mc)
-   if (denominator.compareTo(BigDecimal.ZERO)==0) { error=true; return } else markupBase!!.divide(denominator,mc)
+   if (denominator.compareTo(BigDecimal.ZERO)==0) { error=true; expression.clear(); return } else markupBase!!.divide(denominator,mc)
   } else when(pending) {
    Op.ADD -> accumulator.add(accumulator.multiply(x,mc).divide(BigDecimal(100),mc),mc)
    Op.SUB -> accumulator.subtract(accumulator.multiply(x,mc).divide(BigDecimal(100),mc),mc)
@@ -105,7 +105,7 @@ class CalculatorEngine {
  }
  fun equals() {
   mrcArmed=false
-  if (markupProfit!=null) { display=shown(markupProfit!!); grandTotal=grandTotal.add(markupProfit,mc); addStep(CalcStep(markupProfit!!,isResult=true)); markupProfit=null; markupBase=null; justFinalized=true; return }
+  if (markupProfit!=null) { display=shown(markupProfit!!); grandTotal=grandTotal.add(markupProfit!!,mc); addStep(CalcStep(markupProfit!!,isResult=true)); markupProfit=null; markupBase=null; justFinalized=true; return }
   if (correcting) { finishCorrection(); return }
   if (error) return
   if (pending!=null) {
