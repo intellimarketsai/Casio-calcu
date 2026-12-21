@@ -22,8 +22,9 @@ class CalculatorEngine {
  var reviewIndex = -1; private set
 
  private fun shown(v: BigDecimal): String {
-  val n = v.stripTrailingZeros()
-  val s = if (n.compareTo(BigDecimal.ZERO) == 0) "0" else n.toPlainString()
+  if (v.compareTo(BigDecimal.ZERO) == 0) return "0"
+  val rounded = v.round(MathContext(12, RoundingMode.HALF_UP)).stripTrailingZeros()
+  val s = rounded.toPlainString()
   if (s.count { it.isDigit() } > 12 || s.length > 16) { error = true; return "E" }
   return s
  }
