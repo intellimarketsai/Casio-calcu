@@ -8,7 +8,8 @@ The calculation-engine test suite includes:
 - Addition, subtraction, multiplication and division percentage calculations.
 - MU selling-price and profit sequence.
 - Square root.
-- Independent-memory regression sequences A–D: repeated M+ accumulation (250), M− subtraction (200), AC preserving memory (125), and GT/calculation isolation (stored 500 remains 500 after 100 + 50 =).\n- Memory operations read only the displayed value, do not evaluate pending arithmetic, and preserve pending operations.
+- Independent-memory regression sequences A–D: repeated M+ accumulation (250), M− subtraction (200), AC preserving memory (125), and GT/calculation isolation (stored 500 remains 500 after 100 + 50 =).
+- Memory operations read only the displayed value, do not evaluate pending arithmetic, and preserve pending operations.
 - GT accumulation, consecutive-equals GT clear and persistence.
 - C cancellation of a pending operation.
 - Repeated equals and operator replacement.
