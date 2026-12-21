@@ -92,7 +92,7 @@ class CalculatorEngineTest {
   val e=CalculatorEngine()
   e.digit("2"); e.digit("0"); e.operator(Op.ADD); e.digit("1"); e.digit("0"); e.equals()
   e.digit("4"); e.operator(Op.ADD); e.digit("5"); e.equals()
-  repeat(3) { e.review(1) }; e.toggleCorrection(); e.digit("6"); e.toggleCorrection()
+  repeat(4) { e.review(1) }; e.toggleCorrection(); e.digit("6"); e.toggleCorrection()
   assertEquals("11",e.display)
  }
  @Test fun memoryGrandTotalAndReviewHistoryRestore() {
