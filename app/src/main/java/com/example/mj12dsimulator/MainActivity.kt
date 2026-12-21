@@ -44,7 +44,8 @@ fun CalculatorScreen() {
             restorePersistentState(
                 preferences.getString("memory", "0") ?: "0",
                 preferences.getString("grand_total", "0") ?: "0",
-                preferences.getString("steps", "") ?: ""
+                preferences.getString("steps", "") ?: "",
+                preferences.getString("runtime", "") ?: ""
             )
         }
     }
@@ -84,6 +85,7 @@ fun CalculatorScreen() {
             .putString("memory", engine.memory.toPlainString())
             .putString("grand_total", engine.grandTotal.toPlainString())
             .putString("steps", engine.serializedSteps())
+            .putString("runtime", engine.serializedRuntime())
             .apply()
     }
 
