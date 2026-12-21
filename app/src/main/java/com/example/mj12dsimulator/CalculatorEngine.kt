@@ -163,6 +163,7 @@ class CalculatorEngine {
  fun squareRoot() { if (error || correcting) return; val v=value(); if(v.signum()<0) { error=true; display="E"; expression.clear(); return }; display=shown(sqrtDecimal(v)); entering=false; addStep(CalcStep(value(),isResult=true)); justFinalized=false; mrcArmed=false }
  fun markUp() { if(error || correcting) return; markupBase=value(); entering=false; mrcArmed=false; justFinalized=false }
  fun clearGrandTotal() { grandTotal=BigDecimal.ZERO }
+ fun startAutoReview() { if (expression.lastOrNull()?.isResult == true) { reviewIndex=-1; review(1) } }
  fun review(direction:Int) {
   if (correcting) { editField=1-editField; return }
   if (expression.isEmpty() || expression.lastOrNull()?.isResult != true) return
