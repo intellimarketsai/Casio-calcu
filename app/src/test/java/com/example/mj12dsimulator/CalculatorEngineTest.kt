@@ -117,5 +117,13 @@ class CalculatorEngineTest {
   e.review(1); assertEquals(0,e.reviewIndex)
   e.exitReview(); e.review(-1); assertEquals(e.steps.lastIndex,e.reviewIndex)
  }
+ @Test fun sequentialLeftToRightCalculation() { assertEquals("11.4",calc("6","/","3","*","5","+","2",".","4","-","1","=").display) }
+ @Test fun leadingZerosAreSuppressed() { val e=calc("0","0","7"); assertEquals("7",e.display) }
+ @Test fun duplicateDecimalPointIsIgnored() { assertEquals("1.23",calc("1",".","2",".","3").display) }
+ @Test fun signChangeProducesNegativeValue() { val e=calc("5"); e.sign(); assertEquals("-5",e.display) }
+ @Test fun shiftBackspaceDeletesLastDigit() { assertEquals("12",calc("1","2","3").apply { backspace() }.display) }
+ @Test fun negativeSquareRootShowsError() { val e=calc("9"); e.sign(); e.squareRoot(); assertEquals("E",e.display) }
+ @Test fun percentageDivisionByZeroShowsError() { val e=calc("1","0","0","/","0","%"); assertEquals("E",e.display) }
+ @Test fun digitEntryRecoversFromError() { val e=calc("5","/","0","="); e.digit("3"); assertEquals("3",e.display); assertEquals(false,e.error) }
  @Test fun twelveDigitEntryLimit() { val e=CalculatorEngine(); repeat(13) { e.digit("9") }; assertEquals(12,e.display.length) }
 }
