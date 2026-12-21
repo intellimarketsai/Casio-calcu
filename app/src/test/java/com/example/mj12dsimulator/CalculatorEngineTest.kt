@@ -72,5 +72,13 @@ class CalculatorEngineTest {
   assertEquals("3",restored.grandTotal.toPlainString())
   assertEquals(original.steps.size,restored.steps.size)
  }
+ @Test fun inProgressCalculationRestoresAfterRestart() {
+  val original=CalculatorEngine()
+  original.digit("1"); original.digit("0"); original.operator(Op.ADD); original.digit("2")
+  val restored=CalculatorEngine()
+  restored.restorePersistentState(original.memory.toPlainString(), original.grandTotal.toPlainString(), original.serializedSteps(), original.serializedRuntime())
+  restored.digit("0"); restored.equals()
+  assertEquals("30",restored.display)
+ }
  @Test fun twelveDigitEntryLimit() { val e=CalculatorEngine(); repeat(13) { e.digit("9") }; assertEquals(12,e.display.length) }
 }
