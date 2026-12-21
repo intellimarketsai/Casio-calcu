@@ -42,20 +42,29 @@ The keypad arrangement below matches the MJ-12D front-view references, not a DJ-
 | % | Regular percentage; finalizes a calculation. | Verified in manual examples |
 | C | Clears the current entry/calculation; also exits review. | Review exit verified; current-entry sequence from manual example |
 | AC | All clear; clears Calculation Memory and restarts step numbering. | Verified in manual |
-| ▶ | Product lists it as a shift key; reseller descriptions also call it backspace. App currently treats it as backspace. | Exact role requires hardware comparison |
+| ▶ | Casio product specification calls this the Shift key; reseller descriptions call it backspace. The MJ-12D guide text available here does not define its operation. App maps it to one-digit backspace, so that mapping is not manufacturer-verified. | Key identity verified; exact operation unresolved |
 | +/− | Changes the sign of the displayed value. | Official product specification |
 | √ | Square-root operation. | Official product specification |
 | MU | Mark-up calculation; the MJ-12D guide shows 480 MU 25% → 640, then = → 160. | Verified in MJ-12D guide |
 | GT | Displays accumulated Grand Total. | Official product specification and guide examples |
-| MRC | Independent memory recall; app uses a second consecutive MRC to clear memory. | Key verified in product photo; double-press clear provisional |
-| M− / M+ | Subtract/add the displayed or pending arithmetic result from/to independent memory. | Keys verified in product photo; arithmetic completion inferred from Casio desk-calculator memory examples |
+| MRC | Independent memory recall; app retains a common second-consecutive-press clear gesture. The guide only explicitly documents the rear Memory Clear reset for independent memory. | Key verified in product photo; front-key clear sequence not stated in guide |
+| M− / M+ | Subtract/add the currently displayed value from/to independent memory; do not implicitly evaluate a pending expression. | Independent memory is manufacturer-confirmed; exact key semantics are not expanded in the MJ-12D guide |
 | AUTO REVIEW | Automatically scrolls through stored steps. | Verified in manual; app timing is approximate |
 | CORRECT | Enables editing of one reviewed step. | Verified in manual |
 | ▲ / ▼ | Review previous/next stored steps; from idle, ▲ begins at the last and ▼ at the first step. | Verified in manual |
-| DISP | Switches between configured number-display formats. | Official product page; app currently toggles Indian/Western grouping only |
+| DISP | With AC pressed, hold DISP until SET appears; use ▲/▼ to browse formats, press DISP to select the first format, repeat for the second, then DISP toggles between the two selected formats. | Verified in MJ-12D guide; app currently implements only a simple Indian/Western toggle |
+
+## Special-key operating details
+- **DISP:** The MJ-12D guide describes a setup mode: press AC, hold DISP until SET, browse formats with ▲/▼, press DISP to select the first format, repeat to select the second, and use DISP to toggle between the selected pair. The guide's diagram shows multiple digit-grouping and decimal-separator variants. The app does not implement this setup workflow yet.
+- **▶:** Casio's specification calls ▶ a Shift key; retail descriptions often call it Backspace. The accessible MJ-12D guide does not define this key's operation, so the app's one-digit backspace mapping is not verified against the manufacturer guide.
+- **+/− and √:** Casio lists sign change and square root as key functions.
+- **MU:** The MJ-12D guide's worked example is 480 MU 25% = 640, followed by = = 160 (selling price, then profit).
+- **GT:** = adds finalized results to Grand Total; pressing = a second consecutive time clears GT. GT is a separate register from independent memory.
+- **AUTO REVIEW / CORRECT / ▲ / ▼:** After finalizing, ▼ starts at the first stored step and ▲ starts at the last. AUTO REVIEW scrolls from the beginning; ▲, ▼ or AUTO REVIEW stops it; C exits review. CORRECT edits one reviewed step; only values and +/−/×/÷ operators are editable, not the calculated result.
+- **MRC / M+ / M−:** The product confirms one independent memory. The MJ-12D guide confirms the rear Memory Clear reset clears independent memory; it does not describe the MRC double-press sequence or spell out detailed M+/M− key sequences.
 
 ## Memory and GT
-The official product page confirms one independent memory and Grand Total. The product photograph shows MRC, M− and M+ keys. The manual confirms the rear Memory Clear button clears calculation memory and independent memory. It also explicitly states that pressing = twice clears Grand Total memory. The double-press MRC recall/clear convention is common on Casio desk calculators but the accessible MJ-12D guide text does not explicitly specify that front-key sequence; treat this specific MRC behaviour as provisional pending hardware comparison.
+The official product page confirms one independent memory and Grand Total. The product photograph shows MRC, M− and M+ keys. The MJ-12D guide confirms that the rear Memory Clear button clears calculation memory and independent memory, and that pressing = twice clears Grand Total memory. The guide does not explicitly describe MRC's double-press clear sequence or spell out the M+/M− key sequence. This build retains the conventional MRC recall/second-press clear interaction, but that front-key clearing detail remains provisional until verified on an MJ-12D unit. Memory operations in the engine now add/subtract only the displayed value and preserve any pending arithmetic expression.
 
 ## Verified key layout reference
 A front-view MJ-12D photograph is available at:
@@ -68,7 +77,7 @@ These are reseller-hosted product photographs used only to inspect key placement
 - The guide states = and % finalize a calculation.
 - GT accumulates completed calculation results; pressing = twice clears GT memory.
 - C exits review mode. AC clears calculation memory and restarts the step count.
-- The manual's worked Check & Correct example documents review navigation, one-step correction of numeric values and arithmetic command keys, and recomputation of the final result.
+- The manual's worked Check & Correct example documents review navigation, one-step correction of numeric values and arithmetic command keys, and recomputation of the final result. M+ and M− regression cases now confirm accumulation/subtraction of the displayed value, preservation of pending arithmetic, and independence from GT and AC.
 
 ## Unverified / assumptions
 - Exact decimal-place/rounding mode and internal arithmetic precision of the physical LCD.
