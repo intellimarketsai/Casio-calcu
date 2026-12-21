@@ -36,6 +36,7 @@ jobs:
         run: |
           mkdir -p /tmp/gradle-wrapper-bootstrap
           cd /tmp/gradle-wrapper-bootstrap
+          touch build.gradle
           gradle wrapper --gradle-version 8.9 --distribution-type bin
           cp gradlew gradlew.bat "$GITHUB_WORKSPACE/"
           mkdir -p "$GITHUB_WORKSPACE/gradle/wrapper"
