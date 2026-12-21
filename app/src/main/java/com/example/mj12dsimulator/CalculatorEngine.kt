@@ -132,6 +132,13 @@ class CalculatorEngine {
    grandTotal=grandTotal.add(result,mc)
    addStep(CalcStep(result,isResult=true))
    justFinalized=true
+  } else if (entering) {
+   val result=value()
+   display=shown(result)
+   grandTotal=grandTotal.add(result,mc)
+   addStep(CalcStep(result,isResult=true))
+   entering=false
+   justFinalized=true
   }
  }
  fun memoryClear() { memory=BigDecimal.ZERO; mrcArmed=false }
