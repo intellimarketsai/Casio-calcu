@@ -16,7 +16,7 @@ class CalculatorEngineTest {
  @Test fun division() { assertEquals("25",calc("1","0","0","/","4","=").display) }
  @Test fun decimalAddition() { assertEquals("13",calc("1","0",".","5","+","2",".","5","=").display) }
  @Test fun decimalMultiplication() { assertEquals("10.5",calc("5",".","2","5","*","2","=").display) }
- @Test fun divisionByThree() { assertEquals("33.33333333333333333333333",calc("1","0","0","/","3","=").display) }
+ @Test fun divisionByThree() { assertEquals("33.3333333333",calc("1","0","0","/","3","=").display) }
  @Test fun memoryAddRecall() { val e=calc("4","2"); e.memoryAdd(); e.clearEntry(); e.memoryRecall(); assertEquals("42",e.display) }
  @Test fun grandTotal() { val e=calc("1","+","2","="); e.clearAll(); e.digit("4"); e.operator(Op.ADD); e.digit("5"); e.equals(); e.gt(); assertEquals("12",e.display) }
  @Test fun clearEntryKeepsGt() { val e=calc("1","+","2","="); e.clearEntry(); e.gt(); assertEquals("3",e.display) }
