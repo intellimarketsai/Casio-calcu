@@ -53,7 +53,7 @@ class CalculatorEngine {
  fun operator(op: Op) {
   justFinalized=false; mrcArmed=false
   if (correcting) {
-   if (reviewIndex in expression.indices && !expression[reviewIndex].isResult) expression[reviewIndex]=expression[reviewIndex].copy(op=op)
+   if (reviewIndex in expression.indices && !expression[reviewIndex].isResult) { expression[reviewIndex]=expression[reviewIndex].copy(op=op); editStarted=true }
    return
   }
   if (error) return
@@ -165,11 +165,11 @@ class CalculatorEngine {
  fun clearGrandTotal() { grandTotal=BigDecimal.ZERO }
  fun review(direction:Int) {
   if (correcting) { editField=1-editField; return }
-  if (expression.isEmpty()) return
+  if (expression.isEmpty() || expression.lastOrNull()?.isResult != true) return
   reviewIndex=if(reviewIndex<0) { if(direction<0) expression.lastIndex else 0 } else (reviewIndex+direction).coerceIn(0,expression.lastIndex)
   display=shown(expression[reviewIndex].value)
  }
- fun exitReview() { if(correcting) finishCorrection(); reviewIndex=-1 }
+ fun exitReview() { if(correcting) finishCorrection(); reviewIndex=-1; expression.lastOrNull { it.isResult }?.let { display=shown(it.value) } }
  fun toggleCorrection() {
   if (!correcting) {
    if (reviewIndex !in expression.indices || expression[reviewIndex].isResult) return
