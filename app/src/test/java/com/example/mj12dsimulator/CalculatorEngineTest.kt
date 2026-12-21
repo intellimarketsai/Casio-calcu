@@ -83,6 +83,11 @@ class CalculatorEngineTest {
   repeat(100) { e.digit("1"); e.operator(Op.ADD); e.digit("1"); e.equals() }
   assertEquals(150,e.steps.size)
  }
+ @Test fun checkCorrectCanChangeOperator() {
+  val e=calc("2","0","+","1","0","-","5","=")
+  e.review(1); e.toggleCorrection(); e.review(1); e.operator(Op.MUL); e.toggleCorrection()
+  assertEquals("195",e.display)
+ }
  @Test fun correctionRecalculatesOnlySelectedCalculation() {
   val e=CalculatorEngine()
   e.digit("2"); e.digit("0"); e.operator(Op.ADD); e.digit("1"); e.digit("0"); e.equals()
