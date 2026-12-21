@@ -123,7 +123,7 @@ fun CalculatorScreen() {
             "▼" -> engine.review(1)
             "CORRECT" -> engine.toggleCorrection()
             "AUTO REVIEW" -> {
-                if (!autoReview) {
+                if (!autoReview && engine.steps.lastOrNull()?.isResult == true) {
                     engine.review(1)
                     autoReview = true
                 } else autoReview = false
@@ -136,7 +136,7 @@ fun CalculatorScreen() {
     LaunchedEffect(Unit) { refresh() }
 
     LaunchedEffect(autoReview, engine.reviewIndex) {
-        if (autoReview && engine.steps.isNotEmpty()) {
+        if (autoReview && engine.steps.lastOrNull()?.isResult == true) {
             delay(650)
             engine.review(1)
             refresh()
