@@ -20,6 +20,8 @@ class CalculatorEngine {
  private var expression = mutableListOf<CalcStep>()
  val steps: List<CalcStep> get() = expression.toList()
  var reviewIndex = -1; private set
+ var correcting = false; private set
+ private var editStarted = false
 
  private fun shown(v: BigDecimal): String {
   if (v.compareTo(BigDecimal.ZERO) == 0) return "0"
@@ -33,15 +35,17 @@ class CalculatorEngine {
  fun digit(d: String) {
   if (error) clearAll()
   if (!d.all { it.isDigit() } || d.length !in 1..2) return
+  if (correcting && !editStarted) { display=d.trimStart('0').ifEmpty { "0" }; editStarted=true; entering=true; return }
   if (!entering || display == "0") { display = d.trimStart('0').ifEmpty { "0" }; entering = true }
   else if (display.filter { it.isDigit() }.length < 12) display += d
  }
- fun decimal() { if (error) clearAll(); if (!entering) { display="0."; entering=true } else if (!display.contains('.')) display+="." }
- fun backspace() { if (error) { clearEntry(); return }; if (entering) { display=display.dropLast(1).ifEmpty { "0" }; if (display=="-") display="0" } }
+ fun decimal() { if (error) clearAll(); if (correcting && !editStarted) { display="0."; editStarted=true; entering=true } else if (!entering) { display="0."; entering=true } else if (!display.contains('.')) display+="." }
+ fun backspace() { if (error) { clearEntry(); return }; if (entering) { display=display.dropLast(1).ifEmpty { "0" }; if (display=="-") display="0"; if (correcting) editStarted=true } }
  fun sign() { if (!error && value().compareTo(BigDecimal.ZERO)!=0) display=shown(value().negate()) }
- fun clearEntry() { display="0"; entering=false; error=false }
+ fun clearEntry() { display="0"; entering=false; error=false; if (correcting) { correcting=false; editStarted=false } }
  fun clearAll() { display="0"; error=false; pending=null; accumulator=BigDecimal.ZERO; entering=false; lastOperand=null; lastOperator=null; expression.clear(); reviewIndex=-1 }
  fun operator(op: Op) {
+  if (correcting) { if (reviewIndex in expression.indices && !expression[reviewIndex].isResult) expression[reviewIndex]=expression[reviewIndex].copy(op=op); return }
   if (error) return
   val v=value()
   if (pending!=null && entering) accumulator=calculate(accumulator,v,pending!!) ?: return else accumulator=v
@@ -66,6 +70,7 @@ class CalculatorEngine {
   display=shown(result); entering=true; expression.add(CalcStep(result)); trimSteps()
  }
  fun equals() {
+  if (correcting) { finishCorrection(); return }
   if(error) return
   if(pending!=null) {
    val op=pending!!; val rhs=if(entering) value() else accumulator
@@ -83,8 +88,34 @@ class CalculatorEngine {
  fun memorySubtract() { if(!error) memory=memory.subtract(value(),mc) }
  fun gt() { display=shown(grandTotal); entering=false }
  fun clearGrandTotal() { grandTotal=BigDecimal.ZERO }
- fun review(direction:Int) { if(expression.isEmpty()) return; reviewIndex=(if(reviewIndex<0) 0 else (reviewIndex+direction).coerceIn(0,expression.lastIndex)); display=shown(expression[reviewIndex].value) }
- fun exitReview() { reviewIndex=-1 }
- fun correct(index:Int,newValue:BigDecimal,newOp:Op?) { if(index !in expression.indices) return; expression[index]=CalcStep(newValue,newOp,expression[index].isResult); display=shown(newValue) }
+ fun review(direction:Int) {
+  if (correcting || expression.isEmpty()) return
+  reviewIndex=if(reviewIndex<0) { if(direction<0) expression.lastIndex else 0 } else (reviewIndex+direction).coerceIn(0,expression.lastIndex)
+  display=shown(expression[reviewIndex].value)
+ }
+ fun exitReview() { if(correcting) finishCorrection(); reviewIndex=-1 }
+ fun toggleCorrection() {
+  if (!correcting) {
+   if (reviewIndex !in expression.indices || expression[reviewIndex].isResult) return
+   correcting=true; editStarted=false; display=shown(expression[reviewIndex].value); entering=true
+  } else finishCorrection()
+ }
+ private fun finishCorrection() {
+  if (reviewIndex in expression.indices && !expression[reviewIndex].isResult && editStarted) {
+   val edited=try { BigDecimal(display) } catch (_: Exception) { expression[reviewIndex].value }
+   expression[reviewIndex]=expression[reviewIndex].copy(value=edited)
+   if (expression.isNotEmpty()) {
+    var result=expression.first().value
+    for (i in 0 until expression.lastIndex) {
+     val operation=expression[i].op ?: break
+     result=calculate(result,expression[i+1].value,operation) ?: return
+    }
+    val last=expression.last()
+    if (last.isResult) expression[expression.lastIndex]=last.copy(value=result)
+    display=shown(result)
+   }
+  }
+  correcting=false; editStarted=false; entering=false
+ }
  private fun trimSteps() { if(expression.size>150) expression=expression.takeLast(150).toMutableList() }
 }
