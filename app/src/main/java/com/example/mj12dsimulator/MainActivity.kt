@@ -126,12 +126,16 @@ fun CalculatorScreen() {
         persist()
     }
 
+    LaunchedEffect(Unit) { refresh() }
+
     LaunchedEffect(autoReview, engine.reviewIndex) {
-        if (autoReview) {
+        if (autoReview && engine.steps.isNotEmpty()) {
             delay(650)
             engine.review(1)
             refresh()
             if (engine.reviewIndex >= engine.steps.lastIndex) autoReview = false
+        } else if (autoReview) {
+            autoReview = false
         }
     }
 
