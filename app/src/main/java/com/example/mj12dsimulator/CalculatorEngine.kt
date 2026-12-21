@@ -140,7 +140,13 @@ class CalculatorEngine {
  fun memoryAdd() { if(!error) memory=memory.add(value(),mc); mrcArmed=false }
  fun memorySubtract() { if(!error) memory=memory.subtract(value(),mc); mrcArmed=false }
  fun gt() { display=shown(grandTotal); entering=false; justFinalized=false; mrcArmed=false }
- fun squareRoot() { if (error || correcting) return; val v=value(); if(v.signum()<0) { error=true; return }; display=shown(v.sqrt(mc)); entering=false; addStep(CalcStep(value(),isResult=true)); justFinalized=false; mrcArmed=false }
+ private fun sqrtDecimal(v:BigDecimal):BigDecimal {
+  if (v.compareTo(BigDecimal.ZERO)==0) return BigDecimal.ZERO
+  var guess=BigDecimal(Math.sqrt(v.toDouble()),mc)
+  repeat(32) { guess=guess.add(v.divide(guess,mc),mc).divide(BigDecimal(2),mc) }
+  return guess
+ }
+ fun squareRoot() { if (error || correcting) return; val v=value(); if(v.signum()<0) { error=true; return }; display=shown(sqrtDecimal(v)); entering=false; addStep(CalcStep(value(),isResult=true)); justFinalized=false; mrcArmed=false }
  fun markUp() { if(error || correcting) return; markupBase=value(); entering=false; mrcArmed=false; justFinalized=false }
  fun clearGrandTotal() { grandTotal=BigDecimal.ZERO }
  fun review(direction:Int) {
