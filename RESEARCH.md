@@ -47,15 +47,15 @@ The keypad arrangement below matches the MJ-12D front-view references, not a DJ-
 | √ | Square-root operation. | Official product specification |
 | MU | Mark-up calculation; the MJ-12D guide shows 480 MU 25% → 640, then = → 160. | Verified in MJ-12D guide |
 | GT | Displays accumulated Grand Total. | Official product specification and guide examples |
-| MRC | Independent memory recall; app uses a second consecutive MRC to clear memory. | Key verified in product photo; double-press clear provisional |
-| M− / M+ | Subtract/add the displayed or pending arithmetic result from/to independent memory. | Keys verified in product photo; arithmetic completion inferred from Casio desk-calculator memory examples |
+| MRC | Independent memory recall; app retains a common second-consecutive-press clear gesture. | Key verified in product photo; MJ-12D guide does not specify front-key clear sequence |
+| M− / M+ | Subtract/add the currently displayed value from/to independent memory; do not implicitly evaluate a pending expression. | Independent memory is manufacturer-confirmed; exact key semantics are not expanded in the MJ-12D guide |
 | AUTO REVIEW | Automatically scrolls through stored steps. | Verified in manual; app timing is approximate |
 | CORRECT | Enables editing of one reviewed step. | Verified in manual |
 | ▲ / ▼ | Review previous/next stored steps; from idle, ▲ begins at the last and ▼ at the first step. | Verified in manual |
 | DISP | Switches between configured number-display formats. | Official product page; app currently toggles Indian/Western grouping only |
 
 ## Memory and GT
-The official product page confirms one independent memory and Grand Total. The product photograph shows MRC, M− and M+ keys. The manual confirms the rear Memory Clear button clears calculation memory and independent memory. It also explicitly states that pressing = twice clears Grand Total memory. The double-press MRC recall/clear convention is common on Casio desk calculators but the accessible MJ-12D guide text does not explicitly specify that front-key sequence; treat this specific MRC behaviour as provisional pending hardware comparison.
+The official product page confirms one independent memory and Grand Total. The product photograph shows MRC, M− and M+ keys. The MJ-12D guide confirms that the rear Memory Clear button clears calculation memory and independent memory, and that pressing = twice clears Grand Total memory. The guide does not explicitly describe MRC's double-press clear sequence or spell out the M+/M− key sequence. This build retains the conventional MRC recall/second-press clear interaction, but that front-key clearing detail remains provisional until verified on an MJ-12D unit. Memory operations in the engine now add/subtract only the displayed value and preserve any pending arithmetic expression.
 
 ## Verified key layout reference
 A front-view MJ-12D photograph is available at:
@@ -68,7 +68,7 @@ These are reseller-hosted product photographs used only to inspect key placement
 - The guide states = and % finalize a calculation.
 - GT accumulates completed calculation results; pressing = twice clears GT memory.
 - C exits review mode. AC clears calculation memory and restarts the step count.
-- The manual's worked Check & Correct example documents review navigation, one-step correction of numeric values and arithmetic command keys, and recomputation of the final result.
+- The manual's worked Check & Correct example documents review navigation, one-step correction of numeric values and arithmetic command keys, and recomputation of the final result. M+ and M− regression cases now confirm accumulation/subtraction of the displayed value, preservation of pending arithmetic, and independence from GT and AC.
 
 ## Unverified / assumptions
 - Exact decimal-place/rounding mode and internal arithmetic precision of the physical LCD.
