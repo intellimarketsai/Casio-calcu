@@ -23,6 +23,9 @@ An offline-first native Android simulator for learning the layout and operation 
 - JDK 17 / Gradle 8.9
 - BigDecimal arithmetic; 24-digit working context and 12-significant-digit display rounding
 
+## Testing status
+The calculation engine compiles with the local Kotlin compiler, and 45/45 engine regression tests pass in a lightweight local harness. Gradle/JUnit execution and Android emulator UI tests still require a successful GitHub Actions run.
+
 ## Research and accuracy
 See [RESEARCH.md](RESEARCH.md) for model-specific sources, the physical key inventory and unresolved assumptions. The implementation is based on the MJ-12D guide and product references; it has not yet been compared key-for-key against a physical unit. In particular, LCD rounding modes, every DISP format, MRC toggling, and exact Check & Correct flashing behaviour remain candidates for hardware validation.
 
