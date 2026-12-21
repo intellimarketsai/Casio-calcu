@@ -70,7 +70,7 @@ class CalculatorEngineTest {
   val e=calc("4","2"); e.memoryAdd(); e.memoryRecallOrClear()
   assertEquals("42",e.display); e.memoryRecallOrClear(); assertEquals("0",e.display)
  }
- @Test fun clearEntryCancelsPendingOperation() { val e=calc("2","+","3"); e.clearEntry(); e.digit("4"); e.equals(); assertEquals("4",e.display) }
+ @Test fun clearEntryCancelsPendingOperation() { val e=calc("2","+","3"); e.clearEntry(); e.digit("4"); e.equals(); assertEquals("4",e.display); e.gt(); assertEquals("4",e.display) }
  @Test fun consecutiveEqualsClearsGrandTotal() {
   val e=calc("1","+","2","="); e.equals(); e.gt(); assertEquals("0",e.display)
  }
