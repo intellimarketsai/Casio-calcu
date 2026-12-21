@@ -18,12 +18,63 @@ class CalculatorEngineTest {
  @Test fun decimalMultiplication() { assertEquals("10.5",calc("5",".","2","5","*","2","=").display) }
  @Test fun divisionByThree() { assertEquals("33.3333333333",calc("1","0","0","/","3","=").display) }
  @Test fun memoryAddRecall() { val e=calc("4","2"); e.memoryAdd(); e.clearEntry(); e.memoryRecall(); assertEquals("42",e.display) }
- @Test fun memoryKeysFinalizePendingMultiplication() {
+ @Test fun memoryKeysUseDisplayedOperandWithoutFinalizingPendingCalculation() {
   val e=CalculatorEngine()
   e.digit("8"); e.operator(Op.MUL); e.digit("9"); e.memoryAdd()
-  assertEquals("72",e.display); assertEquals("72",e.memory.toPlainString())
-  e.digit("5"); e.operator(Op.MUL); e.digit("6"); e.memorySubtract()
-  assertEquals("30",e.display); assertEquals("42",e.memory.toPlainString())
+  assertEquals("9",e.display)
+  assertEquals("9",e.memory.toPlainString())
+  assertEquals(Op.MUL,e.pending)
+  e.equals()
+  assertEquals("72",e.display)
+  assertEquals("9",e.memory.toPlainString())
+ }
+ @Test fun memorySequenceAAddsDisplayedValues() {
+  val e=CalculatorEngine()
+  e.digit("1"); e.digit("2"); e.digit("5"); e.memoryAdd()
+  e.digit("7"); e.digit("5"); e.memoryAdd()
+  e.digit("5"); e.digit("0"); e.memoryAdd()
+  e.memoryRecallOrClear()
+  assertEquals("250",e.display)
+  assertEquals("250",e.memory.toPlainString())
+ }
+ @Test fun memorySequenceBSubtractsDisplayedValue() {
+  val e=CalculatorEngine()
+  e.digit("2"); e.digit("5"); e.digit("0"); e.memoryAdd()
+  e.digit("5"); e.digit("0"); e.memorySubtract()
+  e.memoryRecallOrClear()
+  assertEquals("200",e.display)
+  assertEquals("200",e.memory.toPlainString())
+ }
+ @Test fun memorySequenceCAcDoesNotClearIndependentMemory() {
+  val e=CalculatorEngine()
+  e.digit("1"); e.digit("2"); e.digit("5"); e.memoryAdd()
+  e.clearAll()
+  e.memoryRecallOrClear()
+  assertEquals("125",e.display)
+  assertEquals("125",e.memory.toPlainString())
+ }
+ @Test fun memorySequenceDCalculationAndGrandTotalDoNotChangeMemory() {
+  val e=CalculatorEngine()
+  e.digit("5"); e.digit("0"); e.digit("0"); e.memoryAdd()
+  e.clearAll()
+  e.digit("1"); e.digit("0"); e.digit("0"); e.operator(Op.ADD)
+  e.digit("5"); e.digit("0"); e.equals()
+  assertEquals("150",e.display)
+  assertEquals("500",e.memory.toPlainString())
+  assertEquals("150",e.grandTotal.toPlainString())
+  e.memoryRecallOrClear()
+  assertEquals("500",e.display)
+  assertEquals("500",e.memory.toPlainString())
+  assertEquals("150",e.grandTotal.toPlainString())
+ }
+ @Test fun memoryOperationPreservesInProgressCalculationAcrossNextEntry() {
+  val e=CalculatorEngine()
+  e.digit("1"); e.digit("0"); e.operator(Op.ADD); e.digit("5")
+  e.memoryAdd()
+  assertEquals("5",e.memory.toPlainString())
+  assertEquals(Op.ADD,e.pending)
+  e.digit("2"); e.digit("0"); e.equals()
+  assertEquals("30",e.display)
  }
  @Test fun manualGrandTotalExample() {
   val e=CalculatorEngine()
