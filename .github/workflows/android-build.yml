@@ -12,6 +12,7 @@ permissions:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -25,7 +26,7 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: 'platform-tools, platforms;android-35, build-tools;35.0.0'
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -34,7 +35,14 @@ jobs:
 
       - name: Generate Gradle Wrapper
         run: |
+          mkdir -p /tmp/gradle-wrapper-bootstrap
+          cd /tmp/gradle-wrapper-bootstrap
+          touch build.gradle
           gradle wrapper --gradle-version 8.9 --distribution-type bin
+          cp gradlew gradlew.bat "$GITHUB_WORKSPACE/"
+          mkdir -p "$GITHUB_WORKSPACE/gradle/wrapper"
+          cp gradle/wrapper/gradle-wrapper.jar gradle/wrapper/gradle-wrapper.properties "$GITHUB_WORKSPACE/gradle/wrapper/"
+          cd "$GITHUB_WORKSPACE"
           if [ "${GITHUB_REF}" = "refs/heads/main" ]; then
             git add gradlew gradlew.bat gradle/wrapper/gradle-wrapper.jar gradle/wrapper/gradle-wrapper.properties
             if ! git diff --cached --quiet; then
@@ -46,18 +54,10 @@ jobs:
           fi
 
       - name: Run unit tests
-        run: ./gradlew --no-daemon testDebugUnitTest
-
-      - name: Run Android UI tests on emulator
-        uses: ReactiveCircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          arch: x86_64
-          profile: pixel_2
-          script: ./gradlew --no-daemon connectedDebugAndroidTest
+        run: gradle --no-daemon testDebugUnitTest
 
       - name: Build debug APK
-        run: ./gradlew --no-daemon assembleDebug
+        run: gradle --no-daemon assembleDebug
 
       - name: Rename APK
         run: cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/MJ-12D-Simulator.apk
@@ -68,6 +68,28 @@ jobs:
           name: MJ-12D-Simulator
           path: app/build/outputs/apk/debug/MJ-12D-Simulator.apk
           if-no-files-found: error
+          retention-days: 30
+
+      - name: Run Android UI tests and capture screenshot
+        uses: ReactiveCircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_2
+          script: |
+            gradle --no-daemon connectedDebugAndroidTest
+            adb shell am force-stop com.example.mj12dsimulator
+            adb shell am start -n com.example.mj12dsimulator/.MainActivity
+            sleep 2
+            mkdir -p screenshots
+            adb exec-out screencap -p > screenshots/mj12d-simulator.png
+
+      - name: Upload emulator screenshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: MJ-12D-Screenshots
+          path: screenshots/mj12d-simulator.png
+          if-no-files-found: warn
           retention-days: 30
 
       - name: Publish GitHub Release
