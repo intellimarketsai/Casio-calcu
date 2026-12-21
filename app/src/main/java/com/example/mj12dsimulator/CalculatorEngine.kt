@@ -153,9 +153,10 @@ class CalculatorEngine {
   }
  }
  fun memoryClear() { memory=BigDecimal.ZERO; mrcArmed=false }
- fun memoryRecall() { display=shown(memory); entering=true; freshEntryAfterMemory=false; mrcArmed=false }
+ fun memoryRecall() { display=shown(memory); entering=true; freshEntryAfterMemory=false; justFinalized=false; mrcArmed=false }
  fun memoryRecallOrClear() {
   freshEntryAfterMemory=false
+  justFinalized=false
   if (mrcArmed) { memory=BigDecimal.ZERO; mrcArmed=false; display="0"; entering=false }
   else { display=shown(memory); entering=true; mrcArmed=true }
  }
@@ -165,6 +166,7 @@ class CalculatorEngine {
  private fun memoryOperand():BigDecimal? {
   if (error) return null
   freshEntryAfterMemory=true
+  justFinalized=false
   return value()
  }
  fun memoryAdd() { val v=memoryOperand(); if(v!=null) memory=memory.add(v,mc); mrcArmed=false }
