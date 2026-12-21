@@ -43,7 +43,7 @@ class CalculatorEngineTest {
   val e=calc("4","2"); e.memoryAdd(); e.memoryRecallOrClear()
   assertEquals("42",e.display); e.memoryRecallOrClear(); assertEquals("0",e.display)
  }
- @Test fun clearEntryCancelsPendingOperation() { assertEquals("4",calc("2","+","3","4","=").display) }
+ @Test fun clearEntryCancelsPendingOperation() { val e=calc("2","+","3"); e.clearEntry(); e.digit("4"); e.equals(); assertEquals("4",e.display) }
  @Test fun consecutiveEqualsClearsGrandTotal() {
   val e=calc("1","+","2","="); e.equals(); e.gt(); assertEquals("0",e.display)
  }
@@ -55,6 +55,14 @@ class CalculatorEngineTest {
   val e=CalculatorEngine()
   repeat(100) { e.digit("1"); e.operator(Op.ADD); e.digit("1"); e.equals() }
   assertEquals(150,e.steps.size)
+ }
+ @Test fun correctionRecalculatesOnlySelectedCalculation() {
+  val e=CalculatorEngine()
+  e.digit("2"); e.digit("0"); e.operator(Op.ADD); e.digit("1"); e.digit("0"); e.equals()
+  e.clearAll()
+  e.digit("4"); e.operator(Op.ADD); e.digit("5"); e.equals()
+  e.review(1); e.toggleCorrection(); e.digit("6"); e.toggleCorrection()
+  assertEquals("10",e.display)
  }
  @Test fun twelveDigitEntryLimit() { val e=CalculatorEngine(); repeat(13) { e.digit("9") }; assertEquals(12,e.display.length) }
 }
