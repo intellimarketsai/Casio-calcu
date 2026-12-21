@@ -76,6 +76,7 @@ class CalculatorEngine {
    val op=pending!!; val rhs=if(entering) value() else accumulator
    val result=calculate(accumulator,rhs,op) ?: return
    lastOperand=rhs; lastOperator=op; display=shown(result); grandTotal=grandTotal.add(result,mc)
+   if (entering) expression.add(CalcStep(rhs))
    expression.add(CalcStep(result,isResult=true)); trimSteps(); pending=null; entering=false
   } else if(lastOperator!=null && lastOperand!=null) {
    val result=calculate(value(),lastOperand!!,lastOperator!!) ?: return
