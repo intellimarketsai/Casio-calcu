@@ -30,15 +30,10 @@ The calculation engine compiles with the local Kotlin compiler, and 45/45 engine
 See [RESEARCH.md](RESEARCH.md) for model-specific sources, the physical key inventory and unresolved assumptions. The implementation is based on the MJ-12D guide and product references; it has not yet been compared key-for-key against a physical unit. In particular, LCD rounding modes, every DISP format, MRC toggling, and exact Check & Correct flashing behaviour remain candidates for hardware validation.
 
 ## Build locally
-Requirements: Android Studio with JDK 17 and Android SDK 35. The CI workflow generates the wrapper scripts and wrapper JAR, then commits them on the first main-branch run. After it exists:
+Requirements: Android Studio with JDK 17 and Android SDK 35. The standard Gradle Wrapper is included in the repository (`gradlew`, `gradlew.bat`, and `gradle/wrapper/`). Run:
 ```bash
 ./gradlew testDebugUnitTest
 ./gradlew assembleDebug
-```
-Before the wrapper has been generated, use an installed Gradle 8.9:
-```bash
-gradle testDebugUnitTest
-gradle assembleDebug
 ```
 Open the project root in Android Studio and sync Gradle.
 
