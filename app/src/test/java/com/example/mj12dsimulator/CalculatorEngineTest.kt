@@ -29,5 +29,32 @@ class CalculatorEngineTest {
   e.digit("1"); e.digit("5"); e.toggleCorrection()
   assertEquals("30",e.display)
  }
+ @Test fun percentageAdditionFinalizes() { assertEquals("110",calc("1","0","0","+","1","0","%").display) }
+ @Test fun percentageSubtractionFinalizes() { assertEquals("90",calc("1","0","0","-","1","0","%").display) }
+ @Test fun percentageMultiplicationFinalizes() { assertEquals("10",calc("1","0","0","*","1","0","%").display) }
+ @Test fun percentageDivisionFinalizes() { assertEquals("1000",calc("1","0","0","/","1","0","%").display) }
+ @Test fun markupPriceAndProfit() {
+  val e=CalculatorEngine(); e.digit("8"); e.digit("0"); e.digit("0"); e.markUp()
+  e.digit("2"); e.digit("0"); e.percent(); assertEquals("1000",e.display)
+  e.equals(); assertEquals("200",e.display)
+ }
+ @Test fun squareRoot() { val e=calc("8","1"); e.squareRoot(); assertEquals("9",e.display) }
+ @Test fun memoryRecallClearToggle() {
+  val e=calc("4","2"); e.memoryAdd(); e.memoryRecallOrClear()
+  assertEquals("42",e.display); e.memoryRecallOrClear(); assertEquals("0",e.display)
+ }
+ @Test fun clearEntryCancelsPendingOperation() { assertEquals("4",calc("2","+","3","4","=").display) }
+ @Test fun consecutiveEqualsClearsGrandTotal() {
+  val e=calc("1","+","2","="); e.equals(); e.gt(); assertEquals("0",e.display)
+ }
+ @Test fun repeatedEqualsWithNewOperand() { assertEquals("-4",calc("7","-","6","=","2","=").display) }
+ @Test fun operatorReplacement() { assertEquals("10",calc("5","+","*","2","=").display) }
+ @Test fun divisionByZeroShowsError() { val e=calc("5","/","0","="); assertEquals(true,e.error); assertEquals("E",e.display) }
+ @Test fun overflowShowsError() { val e=calc("9","9","9","9","9","9","9","9","9","9","9","9","+","1","="); assertEquals(true,e.error); assertEquals("E",e.display) }
+ @Test fun historyNeverExceeds150Steps() {
+  val e=CalculatorEngine()
+  repeat(100) { e.digit("1"); e.operator(Op.ADD); e.digit("1"); e.equals() }
+  assertEquals(150,e.steps.size)
+ }
  @Test fun twelveDigitEntryLimit() { val e=CalculatorEngine(); repeat(13) { e.digit("9") }; assertEquals(12,e.display.length) }
 }
