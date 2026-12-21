@@ -87,7 +87,7 @@ class CalculatorEngine {
    Op.ADD -> accumulator.add(accumulator.multiply(x,mc).divide(BigDecimal(100),mc),mc)
    Op.SUB -> accumulator.subtract(accumulator.multiply(x,mc).divide(BigDecimal(100),mc),mc)
    Op.MUL -> accumulator.multiply(x,mc).divide(BigDecimal(100),mc)
-   Op.DIV -> if (x.compareTo(BigDecimal.ZERO)==0) { error=true; return } else accumulator.multiply(BigDecimal(100),mc).divide(x,mc)
+   Op.DIV -> if (x.compareTo(BigDecimal.ZERO)==0) { error=true; expression.clear(); return } else accumulator.multiply(BigDecimal(100),mc).divide(x,mc)
    null -> x.divide(BigDecimal(100),mc)
   }
   if (markupBase!=null) markupProfit=result.subtract(markupBase,mc)
@@ -137,8 +137,22 @@ class CalculatorEngine {
  fun memoryClear() { memory=BigDecimal.ZERO; mrcArmed=false }
  fun memoryRecall() { display=shown(memory); entering=true; mrcArmed=false }
  fun memoryRecallOrClear() { if (mrcArmed) { memory=BigDecimal.ZERO; mrcArmed=false; display="0"; entering=false } else { display=shown(memory); entering=true; mrcArmed=true } }
- fun memoryAdd() { if(!error) memory=memory.add(value(),mc); mrcArmed=false }
- fun memorySubtract() { if(!error) memory=memory.subtract(value(),mc); mrcArmed=false }
+ private fun memoryOperand():BigDecimal? {
+  if (error) return null
+  if (pending==null) return value()
+  val rhs=if(entering) value() else accumulator
+  val result=calculate(accumulator,rhs,pending!!) ?: return null
+  display=shown(result)
+  if (entering) addStep(CalcStep(rhs))
+  addStep(CalcStep(result,isResult=true))
+  pending=null
+  accumulator=BigDecimal.ZERO
+  entering=false
+  justFinalized=false
+  return result
+ }
+ fun memoryAdd() { val v=memoryOperand(); if(v!=null) memory=memory.add(v,mc); mrcArmed=false }
+ fun memorySubtract() { val v=memoryOperand(); if(v!=null) memory=memory.subtract(v,mc); mrcArmed=false }
  fun gt() { display=shown(grandTotal); entering=false; justFinalized=false; mrcArmed=false }
  private fun sqrtDecimal(v:BigDecimal):BigDecimal {
   if (v.compareTo(BigDecimal.ZERO)==0) return BigDecimal.ZERO
