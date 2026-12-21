@@ -110,7 +110,7 @@ class CalculatorEngineTest {
  @Test fun reviewStartsAtFirstAndLastStep() {
   val e=calc("2","+","3","=")
   e.review(1); assertEquals(0,e.reviewIndex)
-  e.review(-1); assertEquals(e.steps.lastIndex,e.reviewIndex)
+  e.exitReview(); e.review(-1); assertEquals(e.steps.lastIndex,e.reviewIndex)
  }
  @Test fun twelveDigitEntryLimit() { val e=CalculatorEngine(); repeat(13) { e.digit("9") }; assertEquals(12,e.display.length) }
 }
