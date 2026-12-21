@@ -39,7 +39,7 @@ private val keyOrange=Color(0xFFB65B32)
    "=" -> engine.equals()
    "%" -> engine.percent()
    "AC" -> engine.clearAll()
-   "C" -> engine.clearEntry()
+   "C" -> if (engine.reviewIndex >= 0) engine.exitReview() else engine.clearEntry()
    "▶" -> engine.backspace()
    "+/−" -> engine.sign()
    "MC" -> engine.memoryClear()
@@ -49,7 +49,7 @@ private val keyOrange=Color(0xFFB65B32)
    "GT" -> engine.gt()
    "▲" -> engine.review(-1)
    "▼" -> engine.review(1)
-   "CORRECT" -> engine.exitReview()
+   "CORRECT" -> engine.toggleCorrection()
   }
   refresh()
  }
@@ -62,7 +62,7 @@ private val keyOrange=Color(0xFFB65B32)
    Spacer(Modifier.height(8.dp))
    Column(Modifier.fillMaxWidth().background(Color(0xFF343B36),RoundedCornerShape(10.dp)).border(4.dp,Color(0xFF777D72),RoundedCornerShape(10.dp)).padding(14.dp)) {
     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
-     Text("12 DIGITS",color=Color(0xFFB5C5A0),fontSize=11.sp)
+     Text(if (engine.correcting) "CRT" else if (engine.reviewIndex >= 0) "REV" else "12 DIGITS",color=Color(0xFFB5C5A0),fontSize=11.sp)
      Text(op,color=Color(0xFFB5C5A0),fontSize=13.sp)
     }
     Text(display,Modifier.fillMaxWidth().padding(top=12.dp),textAlign=TextAlign.End,color=Color(0xFFD8E3C7),fontSize=42.sp,fontFamily=FontFamily.Monospace,fontWeight=FontWeight.Medium,maxLines=1)
