@@ -18,6 +18,13 @@ class CalculatorEngineTest {
  @Test fun decimalMultiplication() { assertEquals("10.5",calc("5",".","2","5","*","2","=").display) }
  @Test fun divisionByThree() { assertEquals("33.3333333333",calc("1","0","0","/","3","=").display) }
  @Test fun memoryAddRecall() { val e=calc("4","2"); e.memoryAdd(); e.clearEntry(); e.memoryRecall(); assertEquals("42",e.display) }
+ @Test fun memoryKeysFinalizePendingMultiplication() {
+  val e=CalculatorEngine()
+  e.digit("8"); e.operator(Op.MUL); e.digit("9"); e.memoryAdd()
+  assertEquals("72",e.display); assertEquals("72",e.memory.toPlainString())
+  e.digit("5"); e.operator(Op.MUL); e.digit("6"); e.memorySubtract()
+  assertEquals("30",e.display); assertEquals("42",e.memory.toPlainString())
+ }
  @Test fun grandTotal() { val e=calc("1","+","2","="); e.clearAll(); e.digit("4"); e.operator(Op.ADD); e.digit("5"); e.equals(); e.gt(); assertEquals("12",e.display) }
  @Test fun clearEntryKeepsGt() { val e=calc("1","+","2","="); e.clearEntry(); e.gt(); assertEquals("3",e.display) }
  @Test fun checkCorrectReplaysFollowingSteps() {
