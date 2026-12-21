@@ -25,6 +25,12 @@ class CalculatorEngineTest {
   e.digit("5"); e.operator(Op.MUL); e.digit("6"); e.memorySubtract()
   assertEquals("30",e.display); assertEquals("42",e.memory.toPlainString())
  }
+ @Test fun manualGrandTotalExample() {
+  val e=CalculatorEngine()
+  e.digit("5"); e.operator(Op.MUL); e.digit("6"); e.equals()
+  e.digit("2"); e.operator(Op.MUL); e.digit("8"); e.equals()
+  e.gt(); assertEquals("46",e.display)
+ }
  @Test fun grandTotal() { val e=calc("1","+","2","="); e.clearAll(); e.digit("4"); e.operator(Op.ADD); e.digit("5"); e.equals(); e.gt(); assertEquals("12",e.display) }
  @Test fun clearEntryKeepsGt() { val e=calc("1","+","2","="); e.clearEntry(); e.gt(); assertEquals("3",e.display) }
  @Test fun checkCorrectReplaysFollowingSteps() {
@@ -40,12 +46,26 @@ class CalculatorEngineTest {
  @Test fun percentageSubtractionFinalizes() { assertEquals("90",calc("1","0","0","-","1","0","%").display) }
  @Test fun percentageMultiplicationFinalizes() { assertEquals("10",calc("1","0","0","*","1","0","%").display) }
  @Test fun percentageDivisionFinalizes() { assertEquals("1000",calc("1","0","0","/","1","0","%").display) }
+ @Test fun manualPercentDivisionExample() { assertEquals("50",calc("3","0","/","6","0","%").display) }
+ @Test fun manualPercentMultiplicationExample() { assertEquals("5",calc("1","0","0","*","5","%").display) }
  @Test fun markupPriceAndProfit() {
   val e=CalculatorEngine(); e.digit("8"); e.digit("0"); e.digit("0"); e.markUp()
   e.digit("2"); e.digit("0"); e.percent(); assertEquals("1000",e.display)
   e.equals(); assertEquals("200",e.display)
  }
+ @Test fun manualMarkupExample() {
+  val e=CalculatorEngine(); e.digit("4"); e.digit("8"); e.digit("0"); e.markUp()
+  e.digit("2"); e.digit("5"); e.percent(); assertEquals("640",e.display)
+  e.equals(); assertEquals("160",e.display)
+ }
  @Test fun squareRoot() { val e=calc("8","1"); e.squareRoot(); assertEquals("9",e.display) }
+ @Test fun manualIndependentMemorySequence() {
+  val e=CalculatorEngine()
+  e.digit("8"); e.operator(Op.MUL); e.digit("9"); e.memoryAdd()
+  e.digit("5"); e.operator(Op.MUL); e.digit("6"); e.memorySubtract()
+  e.digit("2"); e.operator(Op.MUL); e.digit("3"); e.memoryAdd()
+  e.memoryRecallOrClear(); assertEquals("48",e.display)
+ }
  @Test fun memoryRecallClearToggle() {
   val e=calc("4","2"); e.memoryAdd(); e.memoryRecallOrClear()
   assertEquals("42",e.display); e.memoryRecallOrClear(); assertEquals("0",e.display)
@@ -86,6 +106,11 @@ class CalculatorEngineTest {
   restored.restorePersistentState(original.memory.toPlainString(), original.grandTotal.toPlainString(), original.serializedSteps(), original.serializedRuntime())
   restored.digit("0"); restored.equals()
   assertEquals("30",restored.display)
+ }
+ @Test fun reviewStartsAtFirstAndLastStep() {
+  val e=calc("2","+","3","=")
+  e.review(1); assertEquals(0,e.reviewIndex)
+  e.review(-1); assertEquals(e.steps.lastIndex,e.reviewIndex)
  }
  @Test fun twelveDigitEntryLimit() { val e=CalculatorEngine(); repeat(13) { e.digit("9") }; assertEquals(12,e.display.length) }
 }
