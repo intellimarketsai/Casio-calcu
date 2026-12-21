@@ -183,8 +183,13 @@ class CalculatorEngine {
   }
   correcting=false; editStarted=false; editField=0; entering=false
  }
+ fun serializedRuntime():String = listOf(
+  display, pending?.name ?: "", accumulator.toPlainString(), entering.toString(),
+  lastOperand?.toPlainString() ?: "", lastOperator?.name ?: "", justFinalized.toString(),
+  markupBase?.toPlainString() ?: "", markupProfit?.toPlainString() ?: "", error.toString()
+ ).joinToString("|")
  fun serializedSteps():String = expression.joinToString(";") { "${it.value.toPlainString()},${it.op?.name ?: ""},${it.isResult}" }
- fun restorePersistentState(memoryValue:String, gtValue:String, historyValue:String) {
+ fun restorePersistentState(memoryValue:String, gtValue:String, historyValue:String, runtimeValue:String = "") {
   memory=try { BigDecimal(memoryValue) } catch (_:Exception) { BigDecimal.ZERO }
   grandTotal=try { BigDecimal(gtValue) } catch (_:Exception) { BigDecimal.ZERO }
   expression=historyValue.split(";").mapNotNull { line ->
@@ -193,6 +198,19 @@ class CalculatorEngine {
     CalcStep(BigDecimal(parts[0]), parts[1].takeIf { it.isNotEmpty() }?.let { Op.valueOf(it) }, parts[2].toBoolean())
    } catch (_:Exception) { null }
   }.take(150).toMutableList()
+  val state=runtimeValue.split("|")
+  if (state.size==10) {
+   display=state[0]
+   pending=state[1].takeIf { it.isNotEmpty() }?.let { try { Op.valueOf(it) } catch (_:Exception) { null } }
+   accumulator=try { BigDecimal(state[2]) } catch (_:Exception) { BigDecimal.ZERO }
+   entering=state[3].toBoolean()
+   lastOperand=state[4].takeIf { it.isNotEmpty() }?.let { try { BigDecimal(it) } catch (_:Exception) { null } }
+   lastOperator=state[5].takeIf { it.isNotEmpty() }?.let { try { Op.valueOf(it) } catch (_:Exception) { null } }
+   justFinalized=state[6].toBoolean()
+   markupBase=state[7].takeIf { it.isNotEmpty() }?.let { try { BigDecimal(it) } catch (_:Exception) { null } }
+   markupProfit=state[8].takeIf { it.isNotEmpty() }?.let { try { BigDecimal(it) } catch (_:Exception) { null } }
+   error=state[9].toBoolean()
+  }
  }
  private fun addStep(step:CalcStep) { if(expression.size<150) expression.add(step) }
 }
