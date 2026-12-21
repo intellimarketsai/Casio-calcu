@@ -49,7 +49,7 @@ class CalculatorEngine {
  fun backspace() { mrcArmed=false; if (correcting && editField!=0) return; if (error) { clearEntry(); return }; if (entering) { display=display.dropLast(1).ifEmpty { "0" }; if (display=="-") display="0"; if (correcting) editStarted=true } }
  fun sign() { justFinalized=false; mrcArmed=false; if (correcting && editField!=0) return; if (!error && value().compareTo(BigDecimal.ZERO)!=0) { display=shown(value().negate()); if (correcting) editStarted=true } }
  fun clearEntry() {
-  display="0"; entering=false; error=false; pending=null; accumulator=BigDecimal.ZERO
+  display="0"; entering=false; error=false; pending=null; accumulator=BigDecimal.ZERO; mrcArmed=false
   lastOperand=null; lastOperator=null; markupBase=null; markupProfit=null; justFinalized=false
   val lastCompleted=expression.indexOfLast { it.isResult }
   expression=expression.take(lastCompleted+1).toMutableList()
@@ -179,6 +179,7 @@ class CalculatorEngine {
  fun clearGrandTotal() { grandTotal=BigDecimal.ZERO }
  fun startAutoReview() { if (expression.lastOrNull()?.isResult == true) { reviewIndex=-1; review(1) } }
  fun review(direction:Int) {
+  mrcArmed=false
   if (correcting) { editField=1-editField; return }
   if (expression.isEmpty() || expression.lastOrNull()?.isResult != true) return
   reviewIndex=if(reviewIndex<0) { if(direction<0) expression.lastIndex else 0 } else (reviewIndex+direction).coerceIn(0,expression.lastIndex)
@@ -186,6 +187,7 @@ class CalculatorEngine {
  }
  fun exitReview() { if(correcting) finishCorrection(); reviewIndex=-1; expression.lastOrNull { it.isResult }?.let { display=shown(it.value) } }
  fun toggleCorrection() {
+  mrcArmed=false
   if (!correcting) {
    if (reviewIndex !in expression.indices || expression[reviewIndex].isResult) return
    correcting=true; editStarted=false; editField=0; display=shown(expression[reviewIndex].value); entering=true
