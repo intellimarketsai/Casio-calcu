@@ -124,7 +124,7 @@ fun CalculatorScreen() {
             "CORRECT" -> engine.toggleCorrection()
             "AUTO REVIEW" -> {
                 if (!autoReview && engine.steps.lastOrNull()?.isResult == true) {
-                    engine.review(1)
+                    engine.startAutoReview()
                     autoReview = true
                 } else autoReview = false
             }
