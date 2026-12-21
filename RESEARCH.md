@@ -33,6 +33,27 @@ The keypad arrangement below matches the MJ-12D front-view references, not a DJ-
 - The official product page lists regular percent, square root, mark-up, sign change, key rollover, double-zero and shift key.
 - The official manual identifies = and % as finalize operations, and documents calculation-memory review and correction.
 
+## Button descriptions
+| Key | Documented or implemented role | Confidence |
+|---|---|---|
+| 0–9, 00, decimal | Enter numeric values; 00 enters two zeros. | Verified key legends; normal input semantics |
+| +, −, ×, ÷ | Arithmetic command keys; calculations execute sequentially. | Verified in manual examples |
+| = | Finalizes the current calculation and contributes its result to GT. A consecutive second = clears GT memory. | Verified in manual |
+| % | Regular percentage; finalizes a calculation. | Verified in manual examples |
+| C | Clears the current entry/calculation; also exits review. | Review exit verified; current-entry sequence from manual example |
+| AC | All clear; clears Calculation Memory and restarts step numbering. | Verified in manual |
+| ▶ | Product lists it as a shift key; reseller descriptions also call it backspace. App currently treats it as backspace. | Exact role requires hardware comparison |
+| +/− | Changes the sign of the displayed value. | Official product specification |
+| √ | Square-root operation. | Official product specification |
+| MU | Mark-up calculation; the MJ-12D guide shows 480 MU 25% → 640, then = → 160. | Verified in MJ-12D guide |
+| GT | Displays accumulated Grand Total. | Official product specification and guide examples |
+| MRC | Independent memory recall; app uses a second consecutive MRC to clear memory. | Key verified in product photo; double-press clear provisional |
+| M− / M+ | Subtract/add the displayed or pending arithmetic result from/to independent memory. | Keys verified in product photo; arithmetic completion inferred from Casio desk-calculator memory examples |
+| AUTO REVIEW | Automatically scrolls through stored steps. | Verified in manual; app timing is approximate |
+| CORRECT | Enables editing of one reviewed step. | Verified in manual |
+| ▲ / ▼ | Review previous/next stored steps; from idle, ▲ begins at the last and ▼ at the first step. | Verified in manual |
+| DISP | Switches between configured number-display formats. | Official product page; app currently toggles Indian/Western grouping only |
+
 ## Memory and GT
 The official product page confirms one independent memory and Grand Total. The product photograph shows MRC, M− and M+ keys. The manual confirms the rear Memory Clear button clears calculation memory and independent memory. It also explicitly states that pressing = twice clears Grand Total memory. The double-press MRC recall/clear convention is common on Casio desk calculators but the accessible MJ-12D guide text does not explicitly specify that front-key sequence; treat this specific MRC behaviour as provisional pending hardware comparison.
 
