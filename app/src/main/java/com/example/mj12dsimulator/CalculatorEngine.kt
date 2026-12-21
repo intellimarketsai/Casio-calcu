@@ -101,9 +101,11 @@ class CalculatorEngine {
   } else finishCorrection()
  }
  private fun finishCorrection() {
-  if (reviewIndex in expression.indices && !expression[reviewIndex].isResult && editStarted) {
-   val edited=try { BigDecimal(display) } catch (_: Exception) { expression[reviewIndex].value }
-   expression[reviewIndex]=expression[reviewIndex].copy(value=edited)
+  if (reviewIndex in expression.indices && !expression[reviewIndex].isResult) {
+   if (editStarted) {
+    val edited=try { BigDecimal(display) } catch (_: Exception) { expression[reviewIndex].value }
+    expression[reviewIndex]=expression[reviewIndex].copy(value=edited)
+   }
    if (expression.isNotEmpty()) {
     var result=expression.first().value
     for (i in 0 until expression.lastIndex) {
