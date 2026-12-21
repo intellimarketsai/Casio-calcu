@@ -72,9 +72,9 @@ class CalculatorEngine {
    Op.ADD -> a.add(b,mc)
    Op.SUB -> a.subtract(b,mc)
    Op.MUL -> a.multiply(b,mc)
-   Op.DIV -> if(b.compareTo(BigDecimal.ZERO)==0) { error=true; expression.clear(); null } else a.divide(b,mc)
+   Op.DIV -> if(b.compareTo(BigDecimal.ZERO)==0) { error=true; display="E"; expression.clear(); null } else a.divide(b,mc)
   }
- } catch(_:ArithmeticException) { error=true; null }
+ } catch(_:ArithmeticException) { error=true; display="E"; expression.clear(); null }
  fun percent() {
   if (error || correcting) return
   mrcArmed=false
@@ -82,12 +82,12 @@ class CalculatorEngine {
   val result=if (markupBase!=null) {
    val rate=x.divide(BigDecimal(100),mc)
    val denominator=BigDecimal.ONE.subtract(rate,mc)
-   if (denominator.compareTo(BigDecimal.ZERO)==0) { error=true; expression.clear(); correcting=false; return } else markupBase!!.divide(denominator,mc)
+   if (denominator.compareTo(BigDecimal.ZERO)==0) { error=true; display="E"; expression.clear(); correcting=false; return } else markupBase!!.divide(denominator,mc)
   } else when(pending) {
    Op.ADD -> accumulator.add(accumulator.multiply(x,mc).divide(BigDecimal(100),mc),mc)
    Op.SUB -> accumulator.subtract(accumulator.multiply(x,mc).divide(BigDecimal(100),mc),mc)
    Op.MUL -> accumulator.multiply(x,mc).divide(BigDecimal(100),mc)
-   Op.DIV -> if (x.compareTo(BigDecimal.ZERO)==0) { error=true; expression.clear(); return } else accumulator.multiply(BigDecimal(100),mc).divide(x,mc)
+   Op.DIV -> if (x.compareTo(BigDecimal.ZERO)==0) { error=true; display="E"; expression.clear(); return } else accumulator.multiply(BigDecimal(100),mc).divide(x,mc)
    null -> x.divide(BigDecimal(100),mc)
   }
   if (markupBase!=null) markupProfit=result.subtract(markupBase,mc)
@@ -160,7 +160,7 @@ class CalculatorEngine {
   repeat(32) { guess=guess.add(v.divide(guess,mc),mc).divide(BigDecimal(2),mc) }
   return guess
  }
- fun squareRoot() { if (error || correcting) return; val v=value(); if(v.signum()<0) { error=true; expression.clear(); return }; display=shown(sqrtDecimal(v)); entering=false; addStep(CalcStep(value(),isResult=true)); justFinalized=false; mrcArmed=false }
+ fun squareRoot() { if (error || correcting) return; val v=value(); if(v.signum()<0) { error=true; display="E"; expression.clear(); return }; display=shown(sqrtDecimal(v)); entering=false; addStep(CalcStep(value(),isResult=true)); justFinalized=false; mrcArmed=false }
  fun markUp() { if(error || correcting) return; markupBase=value(); entering=false; mrcArmed=false; justFinalized=false }
  fun clearGrandTotal() { grandTotal=BigDecimal.ZERO }
  fun review(direction:Int) {
