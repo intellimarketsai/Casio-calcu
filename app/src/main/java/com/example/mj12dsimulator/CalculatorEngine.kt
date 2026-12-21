@@ -45,9 +45,9 @@ class CalculatorEngine {
   if (!entering || display == "0") { display = d.trimStart('0').ifEmpty { "0" }; entering = true }
   else if (display.filter { it.isDigit() }.length < 12) display += d
  }
- fun decimal() { justFinalized=false; mrcArmed=false; if (error) clearAll(); if (correcting && editField==0 && !editStarted) { display="0."; editStarted=true; entering=true } else if (!entering) { display="0."; entering=true } else if (!display.contains('.')) display+="." }
- fun backspace() { mrcArmed=false; if (error) { clearEntry(); return }; if (entering) { display=display.dropLast(1).ifEmpty { "0" }; if (display=="-") display="0"; if (correcting) editStarted=true } }
- fun sign() { justFinalized=false; mrcArmed=false; if (!error && value().compareTo(BigDecimal.ZERO)!=0) display=shown(value().negate()) }
+ fun decimal() { justFinalized=false; mrcArmed=false; if (error) clearAll(); if (correcting && editField!=0) return; if (correcting && !editStarted) { display="0."; editStarted=true; entering=true } else if (!entering) { display="0."; entering=true } else if (!display.contains('.')) display+="." }
+ fun backspace() { mrcArmed=false; if (correcting && editField!=0) return; if (error) { clearEntry(); return }; if (entering) { display=display.dropLast(1).ifEmpty { "0" }; if (display=="-") display="0"; if (correcting) editStarted=true } }
+ fun sign() { justFinalized=false; mrcArmed=false; if (correcting && editField!=0) return; if (!error && value().compareTo(BigDecimal.ZERO)!=0) { display=shown(value().negate()); if (correcting) editStarted=true } }
  fun clearEntry() {
   display="0"; entering=false; error=false; pending=null; accumulator=BigDecimal.ZERO
   lastOperand=null; lastOperator=null; markupBase=null; markupProfit=null; justFinalized=false
