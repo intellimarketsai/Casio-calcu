@@ -29,5 +29,8 @@ Compose UI tests verify:
 ```
 The GitHub Actions workflow runs unit tests, starts an API 35 emulator for Compose UI tests, assembles the debug APK, and uploads it as an artifact.
 
-## Verification status
-Tests are authored but their execution result is not asserted in this document until a successful CI run is visible. Physical comparison against an MJ-12D is still required for exact percent/rounding parity, MRC clearing, MU edge cases, DISP modes, Auto Review timing and Check & Correct LCD behaviour.
+## Local engine verification
+The current `CalculatorEngine.kt` source was compiled with the local Kotlin compiler, and all 37 test methods in `CalculatorEngineTest.kt` were executed in a lightweight local harness: **37/37 passed**. This validates the pure calculation engine and the listed unit cases; it is not a substitute for the Gradle/JUnit task or Android emulator UI tests.
+
+## CI and hardware verification status
+The GitHub Actions workflow has not yet produced a verified successful run after the latest changes. The Android Gradle build, Compose UI tests, APK artifact upload and Gradle Wrapper bootstrap therefore remain unconfirmed. Physical comparison against an MJ-12D is still required for exact percent/rounding parity, MRC clearing, MU edge cases, DISP modes, Auto Review timing and Check & Correct LCD behaviour.
