@@ -2,6 +2,9 @@ package com.example.mj12dsimulator
 
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNode
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
@@ -19,7 +22,7 @@ class CalculatorLaunchTest {
 
     @Test fun basicAdditionThroughPhysicalStyleKeys() {
         listOf("1", "0", "+", "2", "0", "=").forEach { key ->
-            composeRule.onNodeWithText(key).performClick()
+            composeRule.onNode(hasText(key) and hasClickAction()).performClick()
         }
         composeRule.onNodeWithText("30").assertExists()
     }
