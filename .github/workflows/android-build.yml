@@ -61,7 +61,13 @@ jobs:
           api-level: 35
           arch: x86_64
           profile: pixel_2
-          script: gradle --no-daemon connectedDebugAndroidTest
+          script: |
+            gradle --no-daemon connectedDebugAndroidTest
+            adb shell am force-stop com.example.mj12dsimulator
+            adb shell am start -n com.example.mj12dsimulator/.MainActivity
+            sleep 2
+            mkdir -p screenshots
+            adb exec-out screencap -p > screenshots/mj12d-simulator.png
 
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
@@ -75,6 +81,14 @@ jobs:
           name: MJ-12D-Simulator
           path: app/build/outputs/apk/debug/MJ-12D-Simulator.apk
           if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload emulator screenshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: MJ-12D-Screenshots
+          path: screenshots/mj12d-simulator.png
+          if-no-files-found: warn
           retention-days: 30
 
       - name: Publish GitHub Release
