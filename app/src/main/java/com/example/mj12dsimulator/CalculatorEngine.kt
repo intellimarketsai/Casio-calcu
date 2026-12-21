@@ -50,8 +50,8 @@ class CalculatorEngine {
   else if (display.filter { it.isDigit() }.length < 12) display += d
  }
  fun decimal() { justFinalized=false; mrcArmed=false; if (error) clearAll(); if (freshEntryAfterMemory) { display="0"; entering=false; freshEntryAfterMemory=false }; if (correcting && editField!=0) return; if (correcting && !editStarted) { display="0."; editStarted=true; entering=true } else if (!entering) { display="0."; entering=true } else if (!display.contains('.')) display+="." }
- fun backspace() { mrcArmed=false; if (correcting && editField!=0) return; if (error) { clearEntry(); return }; if (entering) { display=display.dropLast(1).ifEmpty { "0" }; if (display=="-") display="0"; if (correcting) editStarted=true } }
- fun sign() { justFinalized=false; mrcArmed=false; if (correcting && editField!=0) return; if (!error && value().compareTo(BigDecimal.ZERO)!=0) { display=shown(value().negate()); if (correcting) editStarted=true } }
+ fun backspace() { freshEntryAfterMemory=false; mrcArmed=false; if (correcting && editField!=0) return; if (error) { clearEntry(); return }; if (entering) { display=display.dropLast(1).ifEmpty { "0" }; if (display=="-") display="0"; if (correcting) editStarted=true } }
+ fun sign() { freshEntryAfterMemory=false; justFinalized=false; mrcArmed=false; if (correcting && editField!=0) return; if (!error && value().compareTo(BigDecimal.ZERO)!=0) { display=shown(value().negate()); if (correcting) editStarted=true } }
  fun clearEntry() {
   display="0"; entering=false; error=false; freshEntryAfterMemory=false; pending=null; accumulator=BigDecimal.ZERO; mrcArmed=false
   lastOperand=null; lastOperator=null; markupBase=null; markupProfit=null; justFinalized=false
@@ -62,6 +62,7 @@ class CalculatorEngine {
  }
  fun clearAll() { display="0"; freshEntryAfterMemory=false; error=false; pending=null; accumulator=BigDecimal.ZERO; entering=false; lastOperand=null; lastOperator=null; markupBase=null; markupProfit=null; expression.clear(); reviewIndex=-1; correcting=false; editStarted=false; editField=0; justFinalized=false; mrcArmed=false }
  fun operator(op: Op) {
+  freshEntryAfterMemory=false
   justFinalized=false; mrcArmed=false
   if (correcting) {
    if (reviewIndex in expression.indices && !expression[reviewIndex].isResult) { expression[reviewIndex]=expression[reviewIndex].copy(op=op); editStarted=true }
@@ -88,6 +89,7 @@ class CalculatorEngine {
  } catch(_:ArithmeticException) { error=true; display="E"; expression.clear(); null }
  fun percent() {
   if (error || correcting) return
+  freshEntryAfterMemory=false
   mrcArmed=false
   val x=value()
   val result=if (markupBase!=null) {
@@ -115,6 +117,7 @@ class CalculatorEngine {
   justFinalized=true
  }
  fun equals() {
+  freshEntryAfterMemory=false
   mrcArmed=false
   if (markupProfit!=null) { display=shown(markupProfit!!); grandTotal=grandTotal.add(markupProfit!!,mc); addStep(CalcStep(markupProfit!!,isResult=true)); markupProfit=null; markupBase=null; justFinalized=true; return }
   if (correcting) { finishCorrection(); return }
@@ -171,18 +174,19 @@ class CalculatorEngine {
  }
  fun memoryAdd() { val v=memoryOperand(); if(v!=null) memory=memory.add(v,mc); mrcArmed=false }
  fun memorySubtract() { val v=memoryOperand(); if(v!=null) memory=memory.subtract(v,mc); mrcArmed=false }
- fun gt() { display=shown(grandTotal); entering=false; justFinalized=false; mrcArmed=false }
+ fun gt() { freshEntryAfterMemory=false; display=shown(grandTotal); entering=false; justFinalized=false; mrcArmed=false }
  private fun sqrtDecimal(v:BigDecimal):BigDecimal {
   if (v.compareTo(BigDecimal.ZERO)==0) return BigDecimal.ZERO
   var guess=BigDecimal(Math.sqrt(v.toDouble()),mc)
   repeat(32) { guess=guess.add(v.divide(guess,mc),mc).divide(BigDecimal(2),mc) }
   return guess
  }
- fun squareRoot() { if (error || correcting) return; val v=value(); if(v.signum()<0) { error=true; display="E"; expression.clear(); return }; display=shown(sqrtDecimal(v)); entering=false; addStep(CalcStep(value(),isResult=true)); justFinalized=false; mrcArmed=false }
- fun markUp() { if(error || correcting) return; markupBase=value(); entering=false; mrcArmed=false; justFinalized=false }
+ fun squareRoot() { if (error || correcting) return; freshEntryAfterMemory=false; val v=value(); if(v.signum()<0) { error=true; display="E"; expression.clear(); return }; display=shown(sqrtDecimal(v)); entering=false; addStep(CalcStep(value(),isResult=true)); justFinalized=false; mrcArmed=false }
+ fun markUp() { if(error || correcting) return; freshEntryAfterMemory=false; markupBase=value(); entering=false; mrcArmed=false; justFinalized=false }
  fun clearGrandTotal() { grandTotal=BigDecimal.ZERO }
  fun startAutoReview() { if (expression.lastOrNull()?.isResult == true) { reviewIndex=-1; review(1) } }
  fun review(direction:Int) {
+  freshEntryAfterMemory=false
   mrcArmed=false
   if (correcting) { editField=1-editField; return }
   if (expression.isEmpty() || expression.lastOrNull()?.isResult != true) return
