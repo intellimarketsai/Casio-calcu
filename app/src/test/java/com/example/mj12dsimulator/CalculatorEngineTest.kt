@@ -24,6 +24,7 @@ class CalculatorEngineTest {
   assertEquals("9",e.display)
   assertEquals("9",e.memory.toPlainString())
   assertEquals(Op.MUL,e.pending)
+  assertEquals(1,e.steps.size)
   e.equals()
   assertEquals("72",e.display)
   assertEquals("9",e.memory.toPlainString())
@@ -66,6 +67,15 @@ class CalculatorEngineTest {
   assertEquals("500",e.display)
   assertEquals("500",e.memory.toPlainString())
   assertEquals("150",e.grandTotal.toPlainString())
+ }
+ @Test fun memoryEntryBoundaryPersistsAcrossRestart() {
+  val original=CalculatorEngine()
+  original.digit("1"); original.digit("2"); original.digit("5"); original.memoryAdd()
+  val restored=CalculatorEngine()
+  restored.restorePersistentState(original.memory.toPlainString(), original.grandTotal.toPlainString(), original.serializedSteps(), original.serializedRuntime())
+  restored.digit("7")
+  assertEquals("7",restored.display)
+  assertEquals("125",restored.memory.toPlainString())
  }
  @Test fun memoryOperationPreservesInProgressCalculationAcrossNextEntry() {
   val e=CalculatorEngine()
