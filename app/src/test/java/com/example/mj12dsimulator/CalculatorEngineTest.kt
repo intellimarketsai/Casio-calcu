@@ -59,10 +59,9 @@ class CalculatorEngineTest {
  @Test fun correctionRecalculatesOnlySelectedCalculation() {
   val e=CalculatorEngine()
   e.digit("2"); e.digit("0"); e.operator(Op.ADD); e.digit("1"); e.digit("0"); e.equals()
-  e.clearAll()
   e.digit("4"); e.operator(Op.ADD); e.digit("5"); e.equals()
-  e.review(1); e.toggleCorrection(); e.digit("6"); e.toggleCorrection()
-  assertEquals("10",e.display)
+  repeat(4) { e.review(1) }; e.toggleCorrection(); e.digit("6"); e.toggleCorrection()
+  assertEquals("11",e.display)
  }
  @Test fun twelveDigitEntryLimit() { val e=CalculatorEngine(); repeat(13) { e.digit("9") }; assertEquals(12,e.display.length) }
 }
