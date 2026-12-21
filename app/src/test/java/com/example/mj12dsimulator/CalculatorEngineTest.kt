@@ -20,5 +20,14 @@ class CalculatorEngineTest {
  @Test fun memoryAddRecall() { val e=calc("4","2"); e.memoryAdd(); e.clearEntry(); e.memoryRecall(); assertEquals("42",e.display) }
  @Test fun grandTotal() { val e=calc("1","+","2","="); e.clearAll(); e.digit("4"); e.operator(Op.ADD); e.digit("5"); e.equals(); e.gt(); assertEquals("12",e.display) }
  @Test fun clearEntryKeepsGt() { val e=calc("1","+","2","="); e.clearEntry(); e.gt(); assertEquals("3",e.display) }
+ @Test fun checkCorrectReplaysFollowingSteps() {
+  val e=CalculatorEngine()
+  e.digit("2"); e.digit("0"); e.operator(Op.ADD)
+  e.digit("1"); e.digit("0"); e.operator(Op.SUB)
+  e.digit("5"); e.equals()
+  e.review(1); e.review(1); e.toggleCorrection()
+  e.digit("1"); e.digit("5"); e.toggleCorrection()
+  assertEquals("30",e.display)
+ }
  @Test fun twelveDigitEntryLimit() { val e=CalculatorEngine(); repeat(13) { e.digit("9") }; assertEquals(12,e.display.length) }
 }
