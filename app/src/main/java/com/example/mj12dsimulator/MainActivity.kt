@@ -77,7 +77,14 @@ fun CalculatorScreen() {
 
     fun refresh() {
         display = formatted(if (engine.error) "E" else engine.display)
-        operation = engine.pending?.symbol ?: ""
+        operation = if (engine.reviewIndex >= 0) {
+            val step = engine.steps.getOrNull(engine.reviewIndex)
+            when {
+                step?.isResult == true -> "ANS"
+                engine.reviewIndex == 0 -> "A"
+                else -> engine.steps.getOrNull(engine.reviewIndex - 1)?.op?.symbol ?: ""
+            }
+        } else engine.pending?.symbol ?: ""
     }
 
     fun persist() {
@@ -166,7 +173,7 @@ fun CalculatorScreen() {
                         Text(
                             when {
                                 engine.correcting -> "CRT"
-                                engine.reviewIndex >= 0 -> "REV ${engine.reviewIndex + 1}"
+                                engine.reviewIndex >= 0 -> "REV ${(engine.reviewIndex + 1).toString().padStart(2, '0')}"
                                 else -> " "
                             },
                             color = Color(0xFF354139), fontSize = 11.sp, fontWeight = FontWeight.Bold
