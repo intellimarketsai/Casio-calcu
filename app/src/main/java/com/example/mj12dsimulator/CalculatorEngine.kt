@@ -48,7 +48,14 @@ class CalculatorEngine {
  fun decimal() { justFinalized=false; mrcArmed=false; if (error) clearAll(); if (correcting && editField==0 && !editStarted) { display="0."; editStarted=true; entering=true } else if (!entering) { display="0."; entering=true } else if (!display.contains('.')) display+="." }
  fun backspace() { mrcArmed=false; if (error) { clearEntry(); return }; if (entering) { display=display.dropLast(1).ifEmpty { "0" }; if (display=="-") display="0"; if (correcting) editStarted=true } }
  fun sign() { justFinalized=false; mrcArmed=false; if (!error && value().compareTo(BigDecimal.ZERO)!=0) display=shown(value().negate()) }
- fun clearEntry() { display="0"; entering=false; error=false; pending=null; accumulator=BigDecimal.ZERO; lastOperand=null; lastOperator=null; markupBase=null; markupProfit=null; justFinalized=false; if (correcting) { correcting=false; editStarted=false; editField=0 } }
+ fun clearEntry() {
+  display="0"; entering=false; error=false; pending=null; accumulator=BigDecimal.ZERO
+  lastOperand=null; lastOperator=null; markupBase=null; markupProfit=null; justFinalized=false
+  val lastCompleted=expression.indexOfLast { it.isResult }
+  expression=expression.take(lastCompleted+1).toMutableList()
+  reviewIndex=-1
+  if (correcting) { correcting=false; editStarted=false; editField=0 }
+ }
  fun clearAll() { display="0"; error=false; pending=null; accumulator=BigDecimal.ZERO; entering=false; lastOperand=null; lastOperator=null; markupBase=null; markupProfit=null; expression.clear(); reviewIndex=-1; correcting=false; editStarted=false; editField=0; justFinalized=false; mrcArmed=false }
  fun operator(op: Op) {
   justFinalized=false; mrcArmed=false
