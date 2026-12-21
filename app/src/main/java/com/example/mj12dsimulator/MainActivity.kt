@@ -17,6 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.delay
 import java.math.BigDecimal
 
@@ -36,7 +37,17 @@ private val lcdColor = Color(0xFFC8D0B8)
 
 @Composable
 fun CalculatorScreen() {
-    val engine = remember { CalculatorEngine() }
+    val context = LocalContext.current
+    val preferences = remember { context.getSharedPreferences("mj12d_simulator", android.content.Context.MODE_PRIVATE) }
+    val engine = remember {
+        CalculatorEngine().apply {
+            restorePersistentState(
+                preferences.getString("memory", "0") ?: "0",
+                preferences.getString("grand_total", "0") ?: "0",
+                preferences.getString("steps", "") ?: ""
+            )
+        }
+    }
     var display by remember { mutableStateOf("0") }
     var operation by remember { mutableStateOf("") }
     var about by remember { mutableStateOf(false) }
@@ -66,6 +77,14 @@ fun CalculatorScreen() {
     fun refresh() {
         display = formatted(if (engine.error) "E" else engine.display)
         operation = engine.pending?.symbol ?: ""
+    }
+
+    fun persist() {
+        preferences.edit()
+            .putString("memory", engine.memory.toPlainString())
+            .putString("grand_total", engine.grandTotal.toPlainString())
+            .putString("steps", engine.serializedSteps())
+            .apply()
     }
 
     fun tap(key: String) {
@@ -102,6 +121,7 @@ fun CalculatorScreen() {
             }
         }
         refresh()
+        persist()
     }
 
     LaunchedEffect(autoReview, engine.reviewIndex) {
