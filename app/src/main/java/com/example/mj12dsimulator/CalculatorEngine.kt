@@ -32,7 +32,7 @@ class CalculatorEngine {
   if (v.compareTo(BigDecimal.ZERO) == 0) return "0"
   val rounded = v.round(MathContext(12, RoundingMode.HALF_UP)).stripTrailingZeros()
   val s = rounded.toPlainString()
-  if (s.count { it.isDigit() } > 12 || s.length > 16) { error = true; return "E" }
+  if (s.count { it.isDigit() } > 12 || s.length > 16) { error = true; expression.clear(); return "E" }
   return s
  }
  private fun value() = try { BigDecimal(display) } catch (_: Exception) { BigDecimal.ZERO }
@@ -72,7 +72,7 @@ class CalculatorEngine {
    Op.ADD -> a.add(b,mc)
    Op.SUB -> a.subtract(b,mc)
    Op.MUL -> a.multiply(b,mc)
-   Op.DIV -> if(b.compareTo(BigDecimal.ZERO)==0) { error=true; null } else a.divide(b,mc)
+   Op.DIV -> if(b.compareTo(BigDecimal.ZERO)==0) { error=true; expression.clear(); null } else a.divide(b,mc)
   }
  } catch(_:ArithmeticException) { error=true; null }
  fun percent() {
@@ -82,7 +82,7 @@ class CalculatorEngine {
   val result=if (markupBase!=null) {
    val rate=x.divide(BigDecimal(100),mc)
    val denominator=BigDecimal.ONE.subtract(rate,mc)
-   if (denominator.compareTo(BigDecimal.ZERO)==0) { error=true; expression.clear(); return } else markupBase!!.divide(denominator,mc)
+   if (denominator.compareTo(BigDecimal.ZERO)==0) { error=true; expression.clear(); correcting=false; return } else markupBase!!.divide(denominator,mc)
   } else when(pending) {
    Op.ADD -> accumulator.add(accumulator.multiply(x,mc).divide(BigDecimal(100),mc),mc)
    Op.SUB -> accumulator.subtract(accumulator.multiply(x,mc).divide(BigDecimal(100),mc),mc)
@@ -135,8 +135,8 @@ class CalculatorEngine {
   }
  }
  fun memoryClear() { memory=BigDecimal.ZERO; mrcArmed=false }
- fun memoryRecall() { display=shown(memory); entering=false; mrcArmed=false }
- fun memoryRecallOrClear() { if (mrcArmed) { memory=BigDecimal.ZERO; mrcArmed=false; display="0"; entering=false } else { display=shown(memory); entering=false; mrcArmed=true } }
+ fun memoryRecall() { display=shown(memory); entering=true; mrcArmed=false }
+ fun memoryRecallOrClear() { if (mrcArmed) { memory=BigDecimal.ZERO; mrcArmed=false; display="0"; entering=false } else { display=shown(memory); entering=true; mrcArmed=true } }
  fun memoryAdd() { if(!error) memory=memory.add(value(),mc); mrcArmed=false }
  fun memorySubtract() { if(!error) memory=memory.subtract(value(),mc); mrcArmed=false }
  fun gt() { display=shown(grandTotal); entering=false; justFinalized=false; mrcArmed=false }
@@ -146,7 +146,7 @@ class CalculatorEngine {
   repeat(32) { guess=guess.add(v.divide(guess,mc),mc).divide(BigDecimal(2),mc) }
   return guess
  }
- fun squareRoot() { if (error || correcting) return; val v=value(); if(v.signum()<0) { error=true; return }; display=shown(sqrtDecimal(v)); entering=false; addStep(CalcStep(value(),isResult=true)); justFinalized=false; mrcArmed=false }
+ fun squareRoot() { if (error || correcting) return; val v=value(); if(v.signum()<0) { error=true; expression.clear(); return }; display=shown(sqrtDecimal(v)); entering=false; addStep(CalcStep(value(),isResult=true)); justFinalized=false; mrcArmed=false }
  fun markUp() { if(error || correcting) return; markupBase=value(); entering=false; mrcArmed=false; justFinalized=false }
  fun clearGrandTotal() { grandTotal=BigDecimal.ZERO }
  fun review(direction:Int) {
@@ -175,7 +175,7 @@ class CalculatorEngine {
     for (i in start until end) {
      val operation=expression[i].op ?: break
      if (i+1>=expression.size) break
-     result=calculate(result,expression[i+1].value,operation) ?: return
+     result=calculate(result,expression[i+1].value,operation) ?: run { expression.clear(); correcting=false; return }
     }
     expression[end]=expression[end].copy(value=result)
     display=shown(result)
