@@ -112,9 +112,9 @@ class CalculatorEngineTest {
  @Test fun squareRoot() { val e=calc("8","1"); e.squareRoot(); assertEquals("9",e.display) }
  @Test fun manualIndependentMemorySequence() {
   val e=CalculatorEngine()
-  e.digit("8"); e.operator(Op.MUL); e.digit("9"); e.memoryAdd()
-  e.digit("5"); e.operator(Op.MUL); e.digit("6"); e.memorySubtract()
-  e.digit("2"); e.operator(Op.MUL); e.digit("3"); e.memoryAdd()
+  e.digit("8"); e.operator(Op.MUL); e.digit("9"); e.equals(); e.memoryAdd()
+  e.digit("5"); e.operator(Op.MUL); e.digit("6"); e.equals(); e.memorySubtract()
+  e.digit("2"); e.operator(Op.MUL); e.digit("3"); e.equals(); e.memoryAdd()
   e.memoryRecallOrClear(); assertEquals("48",e.display)
  }
  @Test fun memoryRecallClearToggle() {
