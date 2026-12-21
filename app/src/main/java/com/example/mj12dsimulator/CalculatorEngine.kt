@@ -25,6 +25,9 @@ class CalculatorEngine {
  private var editField = 0
  private var justFinalized = false
  private var mrcArmed = false
+ // A memory key stores the current display without committing the active expression.
+ // The next digit starts a new entry while the pending operator remains intact.
+ private var freshEntryAfterMemory = false
  private var markupBase: BigDecimal? = null
  private var markupProfit: BigDecimal? = null
 
@@ -39,24 +42,25 @@ class CalculatorEngine {
 
  fun digit(d: String) {
   justFinalized=false; mrcArmed=false
+  if (freshEntryAfterMemory) { display="0"; entering=false; freshEntryAfterMemory=false }
   if (error) clearAll()
   if (!d.all { it.isDigit() } || d.length !in 1..2) return
   if (correcting) { if (editField==0) { display=if (!editStarted) d else (display+d).take(12); editStarted=true; entering=true }; return }
   if (!entering || display == "0") { display = d.trimStart('0').ifEmpty { "0" }; entering = true }
   else if (display.filter { it.isDigit() }.length < 12) display += d
  }
- fun decimal() { justFinalized=false; mrcArmed=false; if (error) clearAll(); if (correcting && editField!=0) return; if (correcting && !editStarted) { display="0."; editStarted=true; entering=true } else if (!entering) { display="0."; entering=true } else if (!display.contains('.')) display+="." }
+ fun decimal() { justFinalized=false; mrcArmed=false; if (error) clearAll(); if (freshEntryAfterMemory) { display="0"; entering=false; freshEntryAfterMemory=false }; if (correcting && editField!=0) return; if (correcting && !editStarted) { display="0."; editStarted=true; entering=true } else if (!entering) { display="0."; entering=true } else if (!display.contains('.')) display+="." }
  fun backspace() { mrcArmed=false; if (correcting && editField!=0) return; if (error) { clearEntry(); return }; if (entering) { display=display.dropLast(1).ifEmpty { "0" }; if (display=="-") display="0"; if (correcting) editStarted=true } }
  fun sign() { justFinalized=false; mrcArmed=false; if (correcting && editField!=0) return; if (!error && value().compareTo(BigDecimal.ZERO)!=0) { display=shown(value().negate()); if (correcting) editStarted=true } }
  fun clearEntry() {
-  display="0"; entering=false; error=false; pending=null; accumulator=BigDecimal.ZERO; mrcArmed=false
+  display="0"; entering=false; error=false; freshEntryAfterMemory=false; pending=null; accumulator=BigDecimal.ZERO; mrcArmed=false
   lastOperand=null; lastOperator=null; markupBase=null; markupProfit=null; justFinalized=false
   val lastCompleted=expression.indexOfLast { it.isResult }
   expression=expression.take(lastCompleted+1).toMutableList()
   reviewIndex=-1
   if (correcting) { correcting=false; editStarted=false; editField=0 }
  }
- fun clearAll() { display="0"; error=false; pending=null; accumulator=BigDecimal.ZERO; entering=false; lastOperand=null; lastOperator=null; markupBase=null; markupProfit=null; expression.clear(); reviewIndex=-1; correcting=false; editStarted=false; editField=0; justFinalized=false; mrcArmed=false }
+ fun clearAll() { display="0"; freshEntryAfterMemory=false; error=false; pending=null; accumulator=BigDecimal.ZERO; entering=false; lastOperand=null; lastOperator=null; markupBase=null; markupProfit=null; expression.clear(); reviewIndex=-1; correcting=false; editStarted=false; editField=0; justFinalized=false; mrcArmed=false }
  fun operator(op: Op) {
   justFinalized=false; mrcArmed=false
   if (correcting) {
@@ -149,21 +153,19 @@ class CalculatorEngine {
   }
  }
  fun memoryClear() { memory=BigDecimal.ZERO; mrcArmed=false }
- fun memoryRecall() { display=shown(memory); entering=true; mrcArmed=false }
- fun memoryRecallOrClear() { if (mrcArmed) { memory=BigDecimal.ZERO; mrcArmed=false; display="0"; entering=false } else { display=shown(memory); entering=true; mrcArmed=true } }
+ fun memoryRecall() { display=shown(memory); entering=true; freshEntryAfterMemory=false; mrcArmed=false }
+ fun memoryRecallOrClear() {
+  freshEntryAfterMemory=false
+  if (mrcArmed) { memory=BigDecimal.ZERO; mrcArmed=false; display="0"; entering=false }
+  else { display=shown(memory); entering=true; mrcArmed=true }
+ }
+ // M+ and M− operate on the number currently shown, not on an implicit
+ // evaluation of the pending expression. They leave pending/accumulator,
+ // display and calculation history untouched.
  private fun memoryOperand():BigDecimal? {
   if (error) return null
-  if (pending==null) return value()
-  val rhs=if(entering) value() else accumulator
-  val result=calculate(accumulator,rhs,pending!!) ?: return null
-  display=shown(result)
-  if (entering) addStep(CalcStep(rhs))
-  addStep(CalcStep(result,isResult=true))
-  pending=null
-  accumulator=BigDecimal.ZERO
-  entering=false
-  justFinalized=false
-  return result
+  freshEntryAfterMemory=true
+  return value()
  }
  fun memoryAdd() { val v=memoryOperand(); if(v!=null) memory=memory.add(v,mc); mrcArmed=false }
  fun memorySubtract() { val v=memoryOperand(); if(v!=null) memory=memory.subtract(v,mc); mrcArmed=false }
@@ -217,7 +219,8 @@ class CalculatorEngine {
  fun serializedRuntime():String = listOf(
   display, pending?.name ?: "", accumulator.toPlainString(), entering.toString(),
   lastOperand?.toPlainString() ?: "", lastOperator?.name ?: "", justFinalized.toString(),
-  markupBase?.toPlainString() ?: "", markupProfit?.toPlainString() ?: "", error.toString()
+  markupBase?.toPlainString() ?: "", markupProfit?.toPlainString() ?: "", error.toString(),
+  freshEntryAfterMemory.toString()
  ).joinToString("|")
  fun serializedSteps():String = expression.joinToString(";") { "${it.value.toPlainString()},${it.op?.name ?: ""},${it.isResult}" }
  fun restorePersistentState(memoryValue:String, gtValue:String, historyValue:String, runtimeValue:String = "") {
@@ -230,7 +233,7 @@ class CalculatorEngine {
    } catch (_:Exception) { null }
   }.take(150).toMutableList()
   val state=runtimeValue.split("|")
-  if (state.size==10) {
+  if (state.size==10 || state.size==11) {
    display=state[0]
    pending=state[1].takeIf { it.isNotEmpty() }?.let { try { Op.valueOf(it) } catch (_:Exception) { null } }
    accumulator=try { BigDecimal(state[2]) } catch (_:Exception) { BigDecimal.ZERO }
@@ -241,6 +244,7 @@ class CalculatorEngine {
    markupBase=state[7].takeIf { it.isNotEmpty() }?.let { try { BigDecimal(it) } catch (_:Exception) { null } }
    markupProfit=state[8].takeIf { it.isNotEmpty() }?.let { try { BigDecimal(it) } catch (_:Exception) { null } }
    error=state[9].toBoolean()
+   freshEntryAfterMemory=state.getOrNull(10)?.toBoolean() ?: false
   }
  }
  private fun addStep(step:CalcStep) { if(expression.size<150) expression.add(step) }
