@@ -63,5 +63,14 @@ class CalculatorEngineTest {
   repeat(3) { e.review(1) }; e.toggleCorrection(); e.digit("6"); e.toggleCorrection()
   assertEquals("11",e.display)
  }
+ @Test fun memoryGrandTotalAndReviewHistoryRestore() {
+  val original=calc("1","+","2","=")
+  original.memoryAdd()
+  val restored=CalculatorEngine()
+  restored.restorePersistentState(original.memory.toPlainString(), original.grandTotal.toPlainString(), original.serializedSteps())
+  assertEquals("3",restored.memory.toPlainString())
+  assertEquals("3",restored.grandTotal.toPlainString())
+  assertEquals(original.steps.size,restored.steps.size)
+ }
  @Test fun twelveDigitEntryLimit() { val e=CalculatorEngine(); repeat(13) { e.digit("9") }; assertEquals(12,e.display.length) }
 }
