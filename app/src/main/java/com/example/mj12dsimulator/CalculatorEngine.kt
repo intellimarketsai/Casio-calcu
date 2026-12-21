@@ -183,5 +183,16 @@ class CalculatorEngine {
   }
   correcting=false; editStarted=false; editField=0; entering=false
  }
+ fun serializedSteps():String = expression.joinToString(";") { "${it.value.toPlainString()},${it.op?.name ?: ""},${it.isResult}" }
+ fun restorePersistentState(memoryValue:String, gtValue:String, historyValue:String) {
+  memory=try { BigDecimal(memoryValue) } catch (_:Exception) { BigDecimal.ZERO }
+  grandTotal=try { BigDecimal(gtValue) } catch (_:Exception) { BigDecimal.ZERO }
+  expression=historyValue.split(";").mapNotNull { line ->
+   val parts=line.split(",")
+   if(parts.size!=3) null else try {
+    CalcStep(BigDecimal(parts[0]), parts[1].takeIf { it.isNotEmpty() }?.let { Op.valueOf(it) }, parts[2].toBoolean())
+   } catch (_:Exception) { null }
+  }.take(150).toMutableList()
+ }
  private fun addStep(step:CalcStep) { if(expression.size<150) expression.add(step) }
 }
