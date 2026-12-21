@@ -22,6 +22,8 @@ class CalculatorEngine {
  var reviewIndex = -1; private set
  var correcting = false; private set
  private var editStarted = false
+ private var justFinalized = false
+ private var mrcArmed = false
 
  private fun shown(v: BigDecimal): String {
   if (v.compareTo(BigDecimal.ZERO) == 0) return "0"
@@ -33,24 +35,34 @@ class CalculatorEngine {
  private fun value() = try { BigDecimal(display) } catch (_: Exception) { BigDecimal.ZERO }
 
  fun digit(d: String) {
+  justFinalized=false
   if (error) clearAll()
   if (!d.all { it.isDigit() } || d.length !in 1..2) return
   if (correcting && !editStarted) { display=d.trimStart('0').ifEmpty { "0" }; editStarted=true; entering=true; return }
   if (!entering || display == "0") { display = d.trimStart('0').ifEmpty { "0" }; entering = true }
   else if (display.filter { it.isDigit() }.length < 12) display += d
  }
- fun decimal() { if (error) clearAll(); if (correcting && !editStarted) { display="0."; editStarted=true; entering=true } else if (!entering) { display="0."; entering=true } else if (!display.contains('.')) display+="." }
+ fun decimal() { justFinalized=false; if (error) clearAll(); if (correcting && !editStarted) { display="0."; editStarted=true; entering=true } else if (!entering) { display="0."; entering=true } else if (!display.contains('.')) display+="." }
  fun backspace() { if (error) { clearEntry(); return }; if (entering) { display=display.dropLast(1).ifEmpty { "0" }; if (display=="-") display="0"; if (correcting) editStarted=true } }
- fun sign() { if (!error && value().compareTo(BigDecimal.ZERO)!=0) display=shown(value().negate()) }
- fun clearEntry() { display="0"; entering=false; error=false; if (correcting) { correcting=false; editStarted=false } }
- fun clearAll() { display="0"; error=false; pending=null; accumulator=BigDecimal.ZERO; entering=false; lastOperand=null; lastOperator=null; expression.clear(); reviewIndex=-1 }
+ fun sign() { justFinalized=false; if (!error && value().compareTo(BigDecimal.ZERO)!=0) display=shown(value().negate()) }
+ fun clearEntry() { display="0"; entering=false; error=false; pending=null; accumulator=BigDecimal.ZERO; lastOperand=null; lastOperator=null; justFinalized=false; if (correcting) { correcting=false; editStarted=false } }
+ fun clearAll() { display="0"; error=false; pending=null; accumulator=BigDecimal.ZERO; entering=false; lastOperand=null; lastOperator=null; expression.clear(); reviewIndex=-1; correcting=false; editStarted=false; justFinalized=false }
  fun operator(op: Op) {
-  if (correcting) { if (reviewIndex in expression.indices && !expression[reviewIndex].isResult) expression[reviewIndex]=expression[reviewIndex].copy(op=op); return }
+  justFinalized=false
+  if (correcting) {
+   if (reviewIndex in expression.indices && !expression[reviewIndex].isResult) expression[reviewIndex]=expression[reviewIndex].copy(op=op)
+   return
+  }
   if (error) return
+  if (pending!=null && !entering) { pending=op; return }
   val v=value()
-  if (pending!=null && entering) accumulator=calculate(accumulator,v,pending!!) ?: return else accumulator=v
-  pending=op; display=shown(accumulator); entering=false; lastOperand=null; lastOperator=null
-  expression.add(CalcStep(v,op)); trimSteps()
+  if (pending!=null) accumulator=calculate(accumulator,v,pending!!) ?: return else accumulator=v
+  pending=op
+  display=shown(accumulator)
+  entering=false
+  lastOperand=null
+  lastOperator=null
+  addStep(CalcStep(v,op))
  }
  private fun calculate(a:BigDecimal,b:BigDecimal,op:Op):BigDecimal? = try {
   when(op) {
@@ -61,33 +73,61 @@ class CalculatorEngine {
   }
  } catch(_:ArithmeticException) { error=true; null }
  fun percent() {
-  if(error) return
+  if (error || correcting) return
   val x=value()
   val result=when(pending) {
-   Op.ADD,Op.SUB -> accumulator.multiply(x,mc).divide(BigDecimal(100),mc)
-   else -> x.divide(BigDecimal(100),mc)
+   Op.ADD -> accumulator.add(accumulator.multiply(x,mc).divide(BigDecimal(100),mc),mc)
+   Op.SUB -> accumulator.subtract(accumulator.multiply(x,mc).divide(BigDecimal(100),mc),mc)
+   Op.MUL -> accumulator.multiply(x,mc).divide(BigDecimal(100),mc)
+   Op.DIV -> if (x.compareTo(BigDecimal.ZERO)==0) { error=true; return } else accumulator.multiply(BigDecimal(100),mc).divide(x,mc)
+   null -> x.divide(BigDecimal(100),mc)
   }
-  display=shown(result); entering=true; expression.add(CalcStep(result)); trimSteps()
+  if (pending!=null) {
+   lastOperand=x
+   lastOperator=pending
+  }
+  display=shown(result)
+  grandTotal=grandTotal.add(result,mc)
+  addStep(CalcStep(result,isResult=true))
+  pending=null
+  accumulator=BigDecimal.ZERO
+  entering=false
+  justFinalized=true
  }
  fun equals() {
   if (correcting) { finishCorrection(); return }
-  if(error) return
-  if(pending!=null) {
-   val op=pending!!; val rhs=if(entering) value() else accumulator
+  if (error) return
+  if (pending!=null) {
+   val op=pending!!
+   val rhs=if(entering) value() else accumulator
    val result=calculate(accumulator,rhs,op) ?: return
-   lastOperand=rhs; lastOperator=op; display=shown(result); grandTotal=grandTotal.add(result,mc)
-   if (entering) expression.add(CalcStep(rhs))
-   expression.add(CalcStep(result,isResult=true)); trimSteps(); pending=null; entering=false
+   lastOperand=rhs
+   lastOperator=op
+   display=shown(result)
+   grandTotal=grandTotal.add(result,mc)
+   if (entering) addStep(CalcStep(rhs))
+   addStep(CalcStep(result,isResult=true))
+   pending=null
+   accumulator=BigDecimal.ZERO
+   entering=false
+   justFinalized=true
+  } else if (justFinalized) {
+   // On the physical model, a second consecutive equals clears GT memory.
+   grandTotal=BigDecimal.ZERO
+   justFinalized=false
   } else if(lastOperator!=null && lastOperand!=null) {
    val result=calculate(value(),lastOperand!!,lastOperator!!) ?: return
-   display=shown(result); grandTotal=grandTotal.add(result,mc); expression.add(CalcStep(result,isResult=true)); trimSteps()
+   display=shown(result)
+   grandTotal=grandTotal.add(result,mc)
+   addStep(CalcStep(result,isResult=true))
+   justFinalized=true
   }
  }
- fun memoryClear() { memory=BigDecimal.ZERO }
- fun memoryRecall() { display=shown(memory); entering=false }
- fun memoryAdd() { if(!error) memory=memory.add(value(),mc) }
- fun memorySubtract() { if(!error) memory=memory.subtract(value(),mc) }
- fun gt() { display=shown(grandTotal); entering=false }
+ fun memoryClear() { memory=BigDecimal.ZERO; mrcArmed=false }
+ fun memoryRecall() { display=shown(memory); entering=false; mrcArmed=false }
+ fun memoryAdd() { if(!error) memory=memory.add(value(),mc); mrcArmed=false }
+ fun memorySubtract() { if(!error) memory=memory.subtract(value(),mc); mrcArmed=false }
+ fun gt() { display=shown(grandTotal); entering=false; justFinalized=false }
  fun clearGrandTotal() { grandTotal=BigDecimal.ZERO }
  fun review(direction:Int) {
   if (correcting || expression.isEmpty()) return
@@ -120,5 +160,5 @@ class CalculatorEngine {
   }
   correcting=false; editStarted=false; entering=false
  }
- private fun trimSteps() { if(expression.size>150) expression=expression.takeLast(150).toMutableList() }
+ private fun addStep(step:CalcStep) { if(expression.size<150) expression.add(step) }
 }
